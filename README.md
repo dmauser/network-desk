@@ -291,7 +291,7 @@ claude plugin marketplace add dmauser/network-desk
 claude plugin install network-desk@network-desk
 ```
 
-Restart Claude Code afterwards, then ask something like *"design a hub-spoke VNet for 3 spokes"* or *"what can Network Desk do?"*. Check the server with `claude mcp list` (look for `plugin:network-desk:network-desk … ✔ Connected`).
+Restart Claude Code afterwards, then ask something like *"design a hub-spoke VNet for 3 spokes"* or *"what can Network Desk do?"*. To call it explicitly, type `/network-desk:ask` followed by your question. Check the server with `claude mcp list` (look for `plugin:network-desk:network-desk … ✔ Connected`).
 
 For docs-MCP validation in Claude, add the per-cloud docs servers with `claude mcp add` (the specialists print the exact commands), e.g.:
 
@@ -1092,7 +1092,7 @@ The Claude plugin installs into Claude Code's plugin cache with this layout (fro
 network-desk-claude/
 ├── .claude-plugin/plugin.json             # Plugin manifest
 ├── .mcp.json                              # Launches runtime/mcp-server.mjs with node
-├── skills/network-desk/SKILL.md          # Router skill
+├── skills/ask/SKILL.md                   # Router skill (/network-desk:ask)
 └── runtime/                               # registry.mjs, toolkit.mjs, mcp-server.mjs, renderers/, specialists/
 ```
 

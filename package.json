@@ -1,6 +1,6 @@
 {
   "name": "@dmauser/network-desk",
-  "version": "2.4.0",
+  "version": "2.4.1",
   "description": "Your cloud networking AI team for GitHub Copilot CLI and Claude — 20 specialist agents, one install.",
   "type": "module",
   "bin": {
