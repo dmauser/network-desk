@@ -1,16 +1,19 @@
 # Privacy
 
-_Last updated: 2026-06-09 · Applies to: `@dmauser/network-desk` (the **Network Desk** Copilot CLI extension)_
+_Last updated: 2026-12-11 · Applies to: `@dmauser/network-desk` — the **Network Desk** Copilot CLI extension, Copilot CLI plugin, and Claude Code plugin_
 
 ## Summary (TL;DR)
 
-Network Desk is a **local, read-only** Copilot CLI extension. It does **not** collect
+Network Desk is a **local, read-only** add-on for GitHub Copilot CLI and Claude Code. It does **not** collect
 telemetry, does **not** track usage, and does **not** transmit your prompts, code, or
 generated files anywhere.
 
-The extension makes **exactly one** outbound network request: a once-per-24-hours version
+The Copilot extension makes **exactly one** outbound network request: a once-per-24-hours version
 check against the project's public GitHub manifest. You can turn this off with a single
-environment variable. Everything else it does happens entirely on your machine.
+environment variable. The Claude plugin makes **none**. Everything else happens entirely on your machine.
+
+In this document, "the extension" means Network Desk's own code in any of its forms, unless a
+section names one form.
 
 ---
 
@@ -25,9 +28,23 @@ environment variable. Everything else it does happens entirely on your machine.
 - **The current working directory**, only when you (or the agent on your behalf) explicitly
   save a generated artifact — see [Files written locally](#files-written-locally).
 
+## Claude Code plugin
+
+The Claude plugin runs a small MCP server (`runtime/mcp-server.mjs`) as a local child process of
+Claude Code, talking to it over stdin/stdout only. It:
+
+- reads only the bundled specialist files and returns them to the local Claude session when a `cn_*`
+  tool is called;
+- does **not** read your prompt text (there is no prompt hook; Claude decides when to call the tools);
+- makes **no** network requests (no update check) and writes **no** files of its own;
+- has no npm dependencies, only Node.js built-in modules.
+
+Plugin installation and updates are fetched by Claude Code from the GitHub marketplace
+(`dmauser/network-desk`) when **you** run `/plugin marketplace add` / `/plugin install` / update.
+
 ## What leaves your machine
 
-A single outbound request, used only to tell you when a newer version is available:
+**Copilot extension:** a single outbound request, used only to tell you when a newer version is available:
 
 - **Request:** `GET https://raw.githubusercontent.com/dmauser/network-desk/master/package.json`
 - **Frequency:** at most once every 24 hours, triggered at session start.
@@ -41,7 +58,7 @@ receives the network-level metadata inherent to the connection, such as your IP 
 extension itself adds **no** identifying information beyond the static user-agent above.
 
 > **Note:** This is the only request the **extension** makes. Separately, if you opt in to a
-> documentation MCP server, the **Copilot CLI host** (not the extension) may send doc-search
+> documentation MCP server, the **host CLI** (Copilot CLI or Claude Code, not the extension) may send doc-search
 > queries to that provider — see [Documentation MCP servers](#documentation-mcp-servers-optional).
 
 ## What the extension does NOT do
@@ -52,15 +69,16 @@ extension itself adds **no** identifying information beyond the static user-agen
 - ❌ No accounts, no API keys, no credentials required or stored **by the extension**. (A
   documentation MCP server you optionally configure may need its own credentials — for
   example the GCP docs MCP uses a GCP API key — but those are configured and stored by the
-  Copilot CLI, not by this extension. See [Documentation MCP servers](#documentation-mcp-servers-optional).)
-- ❌ No external runtime dependencies — the extension uses only the GitHub Copilot SDK and
-  Node.js built-in modules, which keeps the supply-chain surface minimal.
+  host CLI (Copilot CLI or Claude Code), not by this extension. See [Documentation MCP servers](#documentation-mcp-servers-optional).)
+- ❌ No external runtime dependencies — the Copilot extension uses only the GitHub Copilot SDK and
+  Node.js built-in modules, and the Claude plugin's MCP server uses only Node.js built-ins, which keeps the supply-chain surface minimal.
 - ❌ No changes to your cloud infrastructure. All tools are read-only and deliver analysis
   (Markdown guidance) only.
 
 ## Files written locally
 
-These files stay on your machine and are **never transmitted**:
+These files stay on your machine and are **never transmitted** (the first two apply to the Copilot
+extension only):
 
 - `.install-meta.json` (in the install directory) — records the installed version, install
   type, install timestamp, and source. Created by the installer.
@@ -79,18 +97,18 @@ the extension emits guidance text recommending these servers; it does **not** in
 configure, or call any MCP server itself, and it never edits your MCP configuration.
 
 - **Configuration is yours and opt-in.** Nothing happens unless **you** add a server with the
-  Copilot CLI (`copilot mcp add …`). The extension only suggests the command.
+  host CLI (`copilot mcp add …` or `claude mcp add …`). The extension only suggests the command.
 - **Who sends the request.** When a configured docs MCP server is queried, it is the
-  **Copilot CLI host** — not this extension — that sends the request. Such a query may include
+  **host CLI** (Copilot CLI or Claude Code) — not this extension — that sends the request. Such a query may include
   the relevant search terms from your prompt so the server can return matching documentation.
 - **Where it goes & whose terms apply.** Each server is operated by its respective provider and
   governed by that provider's terms:
   - **Azure** — Microsoft Learn MCP (`microsoft-learn`, hosted HTTP at `learn.microsoft.com`)
   - **AWS** — AWS Documentation MCP (`aws-docs`, run **locally** via `uvx`)
   - **GCP** — a docs MCP server **you** choose (`gcp-docs`); some options (e.g. Google's
-    Developer Knowledge API) require **your own GCP API key**, supplied through the CLI.
+    Developer Knowledge API) require **your own GCP API key**, supplied through the host CLI.
 - **No extension involvement in credentials.** Any API key or credential a docs MCP server
-  needs is configured and stored by the Copilot CLI, not by Network Desk.
+  needs is configured and stored by the host CLI, not by Network Desk.
 
 If a cloud's docs MCP server is **not** configured, the extension does not send anything extra
 — it simply labels affected answers as unverified.
@@ -101,17 +119,24 @@ If a cloud's docs MCP server is **not** configured, the extension does not send 
   `NETWORK_DESK_NO_UPDATE_CHECK=1`. With this set, the extension makes **no** outbound
   network requests at all.
 - **Uninstall:** run `network-desk uninstall` (or remove the extension directory) to remove
-  the extension and its local state files.
+  the extension and its local state files. Remove the plugins with `network-desk uninstall --plugin`
+  (Copilot) or `network-desk uninstall --claude` (Claude).
 
-## Relationship to GitHub Copilot CLI
+## Relationship to the host (GitHub Copilot CLI or Claude Code)
 
-Network Desk runs **inside** the GitHub Copilot CLI. The CLI host — not this extension — is
-responsible for sending your conversation to the underlying AI model and operates under
-**GitHub's own privacy terms**. This document covers only the behavior of the Network Desk
-extension. For how Copilot itself handles your data, see:
+Network Desk runs **inside** a host: GitHub Copilot CLI or Claude Code. The host — not Network
+Desk — is responsible for sending your conversation to the underlying AI model and operates under
+**its own privacy terms**. This document covers only the behavior of Network Desk itself.
+
+For how Copilot handles your data, see:
 
 - GitHub Privacy Statement — <https://docs.github.com/site-policy/privacy-policies/github-privacy-statement>
 - GitHub Copilot Trust Center — <https://resources.github.com/copilot-trust-center/>
+
+For how Claude Code handles your data, see:
+
+- Anthropic Privacy Policy — <https://www.anthropic.com/legal/privacy>
+- Claude Code data usage — <https://docs.claude.com/en/docs/claude-code/data-usage>
 
 ## Changes to this policy
 

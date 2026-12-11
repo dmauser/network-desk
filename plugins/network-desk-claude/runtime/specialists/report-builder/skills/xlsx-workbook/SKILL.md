@@ -13,6 +13,7 @@ Render a **multi-sheet Excel workbook with real, editable formulas** using the s
 1. `./extensions/network-desk/renderers/make_xlsx.py`  *(repo checkout)*
 2. `./.github/extensions/network-desk/renderers/make_xlsx.py`  *(project install)*
 3. `$HOME/.copilot/extensions/network-desk/renderers/make_xlsx.py`  *(user install — `%USERPROFILE%` on Windows)*
+4. *(Claude Code plugin)* the absolute path in the **renderer location** note that `cn_skill` / `cn_role` append, i.e. `<plugin>/runtime/renderers/make_xlsx.py`
 
 ## Dependencies
 

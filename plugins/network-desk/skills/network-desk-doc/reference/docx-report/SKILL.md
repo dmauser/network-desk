@@ -22,6 +22,7 @@ trying these candidates in order (first that exists wins):
 1. `./extensions/network-desk/renderers/make_docx.py`  *(repo checkout)*
 2. `./.github/extensions/network-desk/renderers/make_docx.py`  *(project install)*
 3. `$HOME/.copilot/extensions/network-desk/renderers/make_docx.py`  *(user install — `%USERPROFILE%` on Windows)*
+4. *(Claude Code plugin)* the absolute path in the **renderer location** note that `cn_skill` / `cn_role` append, i.e. `<plugin>/runtime/renderers/make_docx.py`
 
 In the **generated plugin**, the renderers live under
 `./reference/renderers/make_docx.py` of the `network-desk-doc` skill.

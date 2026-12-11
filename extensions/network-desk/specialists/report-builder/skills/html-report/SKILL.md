@@ -13,6 +13,7 @@ Author the report with the `report-structure` skill first, then render it here.
 1. `./extensions/network-desk/renderers/make_html.py`  *(repo checkout)*
 2. `./.github/extensions/network-desk/renderers/make_html.py`  *(project install)*
 3. `$HOME/.copilot/extensions/network-desk/renderers/make_html.py`  *(user install — `%USERPROFILE%` on Windows)*
+4. *(Claude Code plugin)* the absolute path in the **renderer location** note that `cn_skill` / `cn_role` append, i.e. `<plugin>/runtime/renderers/make_html.py`
 
 ```bash
 # Bash one-liner to find it

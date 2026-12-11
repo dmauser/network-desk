@@ -22,6 +22,7 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
   the Claude host. Copilot output is byte-identical to before.
 - **CLI:** `init --claude`, `uninstall --claude`; `status`, `update` and `plugin build` cover the
   Claude plugin too.
+- **Docs updated for Claude.** The README now covers Claude Code: supported hosts, prerequisites, verify, update, uninstall, routing, `claude mcp add` commands for the docs MCPs, installed layout and troubleshooting. `PRIVACY.md` covers the Claude plugin (its MCP server makes no network requests) and Anthropic's terms. The GCP docs-MCP guide gains Claude commands, and the report-builder skills list the Claude plugin's renderer location.
 - **Tests:** `npm test` (`node --test`) covers the toolkit, the MCP server over stdio, and
   generated-bundle freshness.
 
