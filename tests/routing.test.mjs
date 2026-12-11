@@ -126,7 +126,7 @@ test("every README usage example routes to its section's specialist", () => {
     const misses = [];
     let want = null;
     let count = 0;
-    for (const line of md.split("\n")) {
+    for (const line of md.split(/\r?\n/)) {
         const h = line.match(/^### \S+\s+(.+)$/);
         if (h) { want = Object.keys(REGISTRY).find((p) => REGISTRY[p].name === h[1].trim()) || null; continue; }
         if (want && line.startsWith("@network-desk")) {
