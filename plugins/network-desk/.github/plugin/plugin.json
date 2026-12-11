@@ -20,7 +20,10 @@
     "vpn",
     "vnet",
     "load-balancer",
-    "dns"
+    "dns",
+    "claude",
+    "claude-code",
+    "mcp"
   ],
   "agents": [
     "./agents"

@@ -11,7 +11,9 @@ This is a Copilot CLI extension pack (`@dmauser/network-desk`) providing 20 spec
 node bin/cli.mjs init          # Install extension to ~/.copilot/extensions/
 node bin/cli.mjs init --project # Install extension to .github/extensions/ in current repo
 node bin/cli.mjs init --plugin  # Install as a native Copilot CLI plugin (copilot plugin)
-node bin/cli.mjs plugin build   # (Re)generate the plugin bundle from the registry
+node bin/cli.mjs init --claude  # Install as a Claude Code plugin (claude plugin)
+node bin/cli.mjs plugin build   # (Re)generate the Copilot + Claude plugin bundles from the registry
+npm test                        # Run the test suite (node --test)
 node bin/cli.mjs status        # Check installation
 node bin/cli.mjs uninstall     # Remove
 ```
@@ -20,8 +22,14 @@ node bin/cli.mjs uninstall     # Remove
 
 - `bin/cli.mjs` — CLI installer (init, init --plugin, plugin build, update, status, uninstall)
 - `extensions/network-desk/registry.mjs` — **`REGISTRY` (single source of truth)**, exported as a dependency-free ES module (no SDK/`node:*` imports) so it can be shared by the extension runtime and the plugin generator
-- `extensions/network-desk/extension.mjs` — Main SDK extension: imports `REGISTRY` from `./registry.mjs`, defines parameterized tool handlers + session hooks via `@github/copilot-sdk/extension`
+- `extensions/network-desk/toolkit.mjs` — **Host-neutral tool layer**: the 5 parameterized tool definitions/handlers, presence note, output convention. `createToolkit({ host: "copilot" | "claude" })` — host only changes wording (MCP install commands, renderer location). Imports only `registry.mjs` + `node:*`.
+- `extensions/network-desk/extension.mjs` — Copilot CLI adapter: `joinSession` from `@github/copilot-sdk/extension`, prompt-routing hooks, update check. Keep it thin; put tool logic in `toolkit.mjs`.
+- `extensions/network-desk/mcp-server.mjs` — Claude adapter: zero-dependency stdio MCP server exposing the same 5 tools. Never add npm dependencies (it runs from the plugin cache with bare `node`); stdout is protocol-only, log to stderr.
 - `extensions/network-desk/scripts/build-plugin.mjs` — Generator that emits the native Copilot CLI plugin (`plugins/network-desk/**` + repo-root `.github/plugin/marketplace.json`) from `REGISTRY` + the `specialists/**` files. Builds to a staging dir, validates, then swaps in. Run via `node bin/cli.mjs plugin build`.
+- `extensions/network-desk/scripts/build-claude-plugin.mjs` — Generator for the Claude Code plugin: `plugins/network-desk-claude/**` (runtime copy of `extensions/network-desk/` minus `extension.mjs`/`scripts/`, `.mcp.json`, router skill, `.claude-plugin/plugin.json`) + repo-root `.claude-plugin/marketplace.json`. `--check` fails if stale. Also run by `plugin build`.
+- `plugins/network-desk-claude/` — **Generated, do not hand-edit.**
+- `tests/` — `npm test` (`node --test`): toolkit unit tests, MCP stdio tests, generated-bundle freshness. Rebuild plugins (`npm run build:plugin`) before committing registry/specialist changes or the freshness test fails.
+- The Copilot `plugin.json` must declare skills as `{ name, path, description, tools }` objects (Azure SRE Agent discovery) — the generator emits this; don't revert to bare strings.
 - `plugins/network-desk/` — **Generated, do not hand-edit.** One coordinator agent (`agents/network-desk.md`) + 20 namespaced specialist skills (`skills/network-desk-<prefix>/`), each bundling its deep sub-skill docs under `reference/`. Regenerate after editing `REGISTRY`.
 - `extensions/network-desk/specialists/<name>/` — Each specialist has:
   - `agents/<name>.md` — Agent role definition (persona, workflow, guardrails)
@@ -39,6 +47,6 @@ node bin/cli.mjs uninstall     # Remove
 - **All tools use `skipPermission: true`** — they deliver read-only content (markdown), not actions
 - **No external dependencies** — only `@github/copilot-sdk/extension` and `node:*` builtins
 - **Guardrail:** Every specialist output ends with "Analysis only — verify against vendor documentation before applying."
-- **Validation-first MCP policy (centralized, per-cloud).** The extension treats each cloud's official documentation MCP server as the primary source of truth: **Azure** → Microsoft Learn MCP (`microsoft-learn`, hosted HTTP), **AWS** → AWS Documentation MCP (`aws-docs`, local stdio via `uvx awslabs.aws-documentation-mcp-server@latest`), **GCP** → a configurable `gcp-docs` placeholder. The directive lives in `registry.mjs` as `MCP_PROVIDERS` (per-cloud server/transport/addCommand/tools) → `MCP_VALIDATION_DIRECTIVE` (+ `mcpFallbackBanner()`/`MCP_FALLBACK_BANNER` and the compact `MCP_VALIDATION_NOTE`) and is surfaced on every `cn_role`/`cn_skill` load (via `withPolicy()`), in `buildOrchestrator`, in the presence note, and in the prompt hook whenever a specialist trigger matches — and is mirrored into the generated plugin (coordinator agent + each specialist `SKILL.md`) by `build-plugin.mjs`. Each cloud's facts must be docs-MCP-validated ("the docs MCP wins"; cite URLs) or fall back to a ⚠️ unverified banner with that cloud's `copilot mcp add` command. Each docs MCP is its own cloud only — firewall-vendor facts keep the vendor-doc guardrail. Network Desk never edits MCP config (per-user CLI setting). To add/change a cloud's server, edit `MCP_PROVIDERS` then rebuild the plugin.
+- **Validation-first MCP policy (centralized, per-cloud).** The extension treats each cloud's official documentation MCP server as the primary source of truth: **Azure** → Microsoft Learn MCP (`microsoft-learn`, hosted HTTP), **AWS** → AWS Documentation MCP (`aws-docs`, local stdio via `uvx awslabs.aws-documentation-mcp-server@latest`), **GCP** → a configurable `gcp-docs` placeholder. The directive lives in `registry.mjs` as `MCP_PROVIDERS` (per-cloud server/transport/addCommand/tools) → `MCP_VALIDATION_DIRECTIVE` (+ `mcpFallbackBanner()`/`MCP_FALLBACK_BANNER` and the compact `MCP_VALIDATION_NOTE`) and is surfaced on every `cn_role`/`cn_skill` load (via `withPolicy()`), in `buildOrchestrator`, in the presence note, and in the prompt hook whenever a specialist trigger matches — and is mirrored into the generated plugin (coordinator agent + each specialist `SKILL.md`) by `build-plugin.mjs`. Each cloud's facts must be docs-MCP-validated ("the docs MCP wins"; cite URLs) or fall back to a ⚠️ unverified banner with that cloud's `copilot mcp add` command (Claude host: `claudeAddCommand` → `claude mcp add`). Each docs MCP is its own cloud only — firewall-vendor facts keep the vendor-doc guardrail. Network Desk never edits MCP config (per-user CLI setting). To add/change a cloud's server, edit `MCP_PROVIDERS` then rebuild the plugin.
 - **14 firewall vendors** in firewall-engineer: Azure FW, AWS NFW, GCP FW, PAN-OS, FortiGate, Check Point, Cisco ASA/FTD, Juniper SRX, Zscaler, Sophos XG, OPNsense, pfSense, VyOS, iptables/nftables
 
