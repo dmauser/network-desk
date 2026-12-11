@@ -42,7 +42,7 @@
     {
       "name": "network-desk-cdn",
       "path": "skills/network-desk-cdn/SKILL.md",
-      "description": "🌐 CDN & Edge Networking — CDN & Edge Networking. Front Door/CloudFront/Cloud CDN, edge routing, caching, edge WAF. Use for: CDN, content, delivery, Front, Door, CloudFront, Cloud, edge, routing, compute, cache, optim, strateg, key.",
+      "description": "🌐 CDN & Edge Networking — CDN & Edge Networking. Front Door/CloudFront/Cloud CDN, edge routing, caching, edge WAF. Use for: CDN, content, delivery, Front, Door, CloudFront, Cloud, edge, routing, compute, origin, shield, group, failover.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -52,7 +52,7 @@
     {
       "name": "network-desk-cnet",
       "path": "skills/network-desk-cnet/SKILL.md",
-      "description": "🐳 Container Networking — Container Networking. CNI selection, network policy, service mesh, ingress, multi-cluster (AKS/EKS/GKE). Use for: CNI, container, kubernetes, k8s, polic, ies, service, mesh, istio, linkerd, cilium, calico, ingress, controller.",
+      "description": "🐳 Container Networking — Container Networking. CNI selection, network policy, service mesh, ingress, multi-cluster (AKS/EKS/GKE). Use for: CNI, container, kubernetes, k8s, policy, service, mesh, istio, linkerd, cilium, calico, ingress, controllers, pod.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -62,7 +62,7 @@
     {
       "name": "network-desk-dns",
       "path": "skills/network-desk-dns/SKILL.md",
-      "description": "🌐 DNS Specialist — DNS. Zone/resolver design, DNSSEC, record audits, migrations, resolution debugging. Use for: DNS, domain, name, resolution, Route, Cloud, Private, zone, resolver, forward, record, migration, split, horizon.",
+      "description": "🌐 DNS Specialist — DNS. Zone/resolver design, DNSSEC, record audits, migrations, resolution debugging. Use for: DNS, domain, name, resolution, Route, Cloud, Private, split, horizon, conditional, forward, NXDOMAIN, SERVFAIL, privatelink.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -102,7 +102,7 @@
     {
       "name": "network-desk-iac",
       "path": "skills/network-desk-iac/SKILL.md",
-      "description": "📐 IaC Generator — IaC Generator. Bicep, Terraform, Ansible, ARM for networking resources. Use for: bicep, terraform, arm, template, ansible, infra, structure, code, IaC, generate, deployment, deploy, ing.",
+      "description": "📐 IaC Generator — IaC Generator. Bicep, Terraform, Ansible, ARM for networking resources. Use for: deployment, template, code, deploy, networking, bicep, terraform, arm, templates, ansible, infrastructure, IaC, pulumi, cloudformation.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -112,7 +112,7 @@
     {
       "name": "network-desk-ipv6",
       "path": "skills/network-desk-ipv6/SKILL.md",
-      "description": "🔢 IPv6 Migration — IPv6 Migration. Dual-stack design, transition planning, addressing, NAT64/DNS64, troubleshooting. Use for: IPv6, dual, stack, NAT64, DNS64, XLAT, migrat, transition, address, compat, SLAAC, GUA, ULA, link.",
+      "description": "🔢 IPv6 Migration — IPv6 Migration. Dual-stack design, transition planning, addressing, NAT64/DNS64, troubleshooting. Use for: IPv6, dual, stack, NAT64, DNS64, migrat, transition, address, compat, SLAAC, GUA, ULA, link, local.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -122,7 +122,7 @@
     {
       "name": "network-desk-lb",
       "path": "skills/network-desk-lb/SKILL.md",
-      "description": "⚖️ Load Balancer — Load Balancing. L4/L7 selection, health probes, TLS offload/certs, WAF rules, routing, troubleshooting. Use for: load, balanc, ALB, NLB, GLB, App, lication, Gateway, Front, Door, Traffic, Manager, health, probe.",
+      "description": "⚖️ Load Balancer — Load Balancing. L4/L7 selection, health probes, TLS offload/certs, WAF rules, routing, troubleshooting. Use for: load, balanc, ALB, NLB, GLB, Application, Gateway, Front, Door, Traffic, Manager, health, probe, backend.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -132,7 +132,7 @@
     {
       "name": "network-desk-mcn",
       "path": "skills/network-desk-mcn/SKILL.md",
-      "description": "☁️ Multi-Cloud Networking — Multi-Cloud Networking. Transit design, cross-cloud addressing, service mapping, latency/cost comparison. Use for: multi, cloud, connect, transit, cross, architecture, interconnect, service, mapping, across, between.",
+      "description": "☁️ Multi-Cloud Networking — Multi-Cloud Networking. Transit design, cross-cloud addressing, service mapping, latency/cost comparison. Use for: multi, cloud, connect, transit, cross, architecture, interconnect, service, mapping, across, between, Azure, AWS, GCP.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -142,7 +142,7 @@
     {
       "name": "network-desk-nauto",
       "path": "skills/network-desk-nauto/SKILL.md",
-      "description": "🔄 Network Automation & GitOps — Network Automation & GitOps. CI/CD pipelines, drift detection, policy-as-code, testing, rollback. Use for: automat, GitOps, pipeline, drift, detect, policy, code, testing, rollback, terraform, automation, bicep.",
+      "description": "🔄 Network Automation & GitOps — Network Automation & GitOps. CI/CD pipelines, drift detection, policy-as-code, testing, rollback. Use for: automat, pipelines, testing, rollback, change, management, GitOps, drift, detect, configuration, policy, code, OPA, Rego.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -152,7 +152,7 @@
     {
       "name": "network-desk-ncap",
       "path": "skills/network-desk-ncap/SKILL.md",
-      "description": "📏 Network Capacity Planning — Network Capacity Planning. Bandwidth forecasting, gateway sizing, throughput, scalability, growth. Use for: capacity, plan, bandwidth, forecast, gateway, siz, ing, throughput, calc, scalab, growth, model, limit, subscription.",
+      "description": "📏 Network Capacity Planning — Network Capacity Planning. Bandwidth forecasting, gateway sizing, throughput, scalability, growth. Use for: bandwidth, forecast, gateway, size, SKUs, throughput, calc, scalab, limits, capacity, single, flow, TCP, delay.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -162,7 +162,7 @@
     {
       "name": "network-desk-nmon",
       "path": "skills/network-desk-nmon/SKILL.md",
-      "description": "📊 Network Monitor — Network Monitoring. Flow logs, traffic analytics, connection/synthetic monitors, alerts, dashboards. Use for: monitor, Connection, Monitor, traffic, analytics, flow, log, alert, dashboard, baseline, observ, NSG, VPC, metric.",
+      "description": "📊 Network Monitor — Network Monitoring. Flow logs, traffic analytics, connection/synthetic monitors, alerts, dashboards. Use for: monitor, Connection, Monitor, traffic, analytics, flow, logs, alert, dashboard, baseline, observ, metric, NSG, VPC.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -172,7 +172,7 @@
     {
       "name": "network-desk-nsec",
       "path": "skills/network-desk-nsec/SKILL.md",
-      "description": "🛡️ Network Security — Network Security. NSG/SG audits, segmentation, Zero Trust, WAF, DDoS, compliance (CIS/NIST/PCI). Use for: NSG, security, group, ASG, DDoS, micro, segment, zero, trust, flow, log, secur, compliance, CIS.",
+      "description": "🛡️ Network Security — Network Security. NSG/SG audits, segmentation, Zero Trust, WAF, DDoS, compliance (CIS/NIST/PCI). Use for: NSGs, security, groups, application, DDoS, micro, segment, zero, trust, flow, logs, secur, compliance, segmentation.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -182,7 +182,7 @@
     {
       "name": "network-desk-ntsh",
       "path": "skills/network-desk-ntsh/SKILL.md",
-      "description": "🔧 Network Troubleshooter — Network Troubleshooting. Connectivity tests, packet capture, PCAP analysis, latency, routing, NAT, MTU, TLS. Use for: troubleshoot, packet, capture, traceroute, Watcher, flow, verify, connection, latency, spike, routing, table, debug, MTU.",
+      "description": "🔧 Network Troubleshooter — Network Troubleshooting. Connectivity tests, packet capture, PCAP analysis, latency, routing, NAT, MTU, TLS. Use for: packet, captures, traceroute, tracert, tcpdump, Wireshark, Watcher, flow, verify, connection, troubleshoot, Reachability, Analyzer, MTU.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -192,7 +192,7 @@
     {
       "name": "network-desk-pl",
       "path": "skills/network-desk-pl/SKILL.md",
-      "description": "🔒 Private Link Engineer — Private Link / Endpoints. Endpoint design, private DNS integration, service exposure, security review. Use for: Private, Link, Endpoint, Service, Connect, PSC, service, endpoint, subnet, DNS, PrivateLink.",
+      "description": "🔒 Private Link Engineer — Private Link / Endpoints. Endpoint design, private DNS integration, service exposure, security review. Use for: Private, Link, Endpoints, Service, Connect, PrivateLink, subnet, DNS, PSC, service, endpoints.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -202,7 +202,7 @@
     {
       "name": "network-desk-price",
       "path": "skills/network-desk-price/SKILL.md",
-      "description": "💰 Pricing Analyst — Network Pricing. Egress/VPN/circuit/LB/firewall pricing, cross-cloud cost compare & optimization. Use for: pric, ing, retail, price, list, per, hourly, rate, egress, cost, estimat, compar, analy, optim.",
+      "description": "💰 Pricing Analyst — Network Pricing. Egress/VPN/circuit/LB/firewall pricing, cross-cloud cost compare & optimization. Use for: per, retail, prices, API, egress, data, transfer, networking, bandwidth, VPN, ExpressRoute, Direct, Connect, Interconnect.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",
@@ -212,7 +212,7 @@
     {
       "name": "network-desk-sase",
       "path": "skills/network-desk-sase/SKILL.md",
-      "description": "🛡️ SASE / SSE — SASE / SSE. SASE architecture, ZTNA, SWG/CASB, SD-WAN integration, vendor comparison. Use for: SASE, SSE, zero, trust, ZTNA, secure, web, gateway, SWG, CASB, cloud, access, security, FWaaS.",
+      "description": "🛡️ SASE / SSE — SASE / SSE. SASE architecture, ZTNA, SWG/CASB, SD-WAN integration, vendor comparison. Use for: SASE, ZTNA, zero, trust, secure, web, gateway, CASB, cloud, access, security, FWaaS, Prisma, Access.",
       "tools": [
         "RunAzCliReadCommands",
         "GetAzCliHelp",

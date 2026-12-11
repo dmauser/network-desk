@@ -1,6 +1,6 @@
 ---
 name: network-desk-cnet
-description: "🐳 Container Networking — Container Networking. CNI selection, network policy, service mesh, ingress, multi-cluster (AKS/EKS/GKE). Use for: CNI, container, kubernetes, k8s, polic, ies, service, mesh, istio, linkerd, cilium, calico, ingress, controller."
+description: "🐳 Container Networking — Container Networking. CNI selection, network policy, service mesh, ingress, multi-cluster (AKS/EKS/GKE). Use for: CNI, container, kubernetes, k8s, policy, service, mesh, istio, linkerd, cilium, calico, ingress, controllers, pod."
 metadata:
   specialist: container-networking
   displayName: "🐳 Container Networking"

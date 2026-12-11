@@ -1,6 +1,6 @@
 ---
 name: network-desk-sase
-description: "🛡️ SASE / SSE — SASE / SSE. SASE architecture, ZTNA, SWG/CASB, SD-WAN integration, vendor comparison. Use for: SASE, SSE, zero, trust, ZTNA, secure, web, gateway, SWG, CASB, cloud, access, security, FWaaS."
+description: "🛡️ SASE / SSE — SASE / SSE. SASE architecture, ZTNA, SWG/CASB, SD-WAN integration, vendor comparison. Use for: SASE, ZTNA, zero, trust, secure, web, gateway, CASB, cloud, access, security, FWaaS, Prisma, Access."
 metadata:
   specialist: sase-sse
   displayName: "🛡️ SASE / SSE"

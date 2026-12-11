@@ -1,6 +1,6 @@
 ---
 name: network-desk-ntsh
-description: "🔧 Network Troubleshooter — Network Troubleshooting. Connectivity tests, packet capture, PCAP analysis, latency, routing, NAT, MTU, TLS. Use for: troubleshoot, packet, capture, traceroute, Watcher, flow, verify, connection, latency, spike, routing, table, debug, MTU."
+description: "🔧 Network Troubleshooter — Network Troubleshooting. Connectivity tests, packet capture, PCAP analysis, latency, routing, NAT, MTU, TLS. Use for: packet, captures, traceroute, tracert, tcpdump, Wireshark, Watcher, flow, verify, connection, troubleshoot, Reachability, Analyzer, MTU."
 metadata:
   specialist: network-troubleshooter
   displayName: "🔧 Network Troubleshooter"

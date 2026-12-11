@@ -65,18 +65,43 @@ function yaml1(str) {
 // Pull a handful of human-readable keywords out of a routing regex source so the
 // coordinator can describe each specialist's triggers without a wall of regex.
 function triggerKeywords(re, limit = 10) {
-    const src = re.source;
-    const words = new Set();
-    const re2 = /[A-Za-z][A-Za-z0-9]{2,}/g;
+    // keywordSource (set by registry.mjs trigger()) omits the networking-context
+    // lookahead. Walk the regex source: drop escapes (\b, \s, \w), and rejoin a
+    // stem with the first alternative of a suffix group so `polic(?:y|ies)`
+    // reads "policy" and `App(?:lication)?` reads "Application", not fragments.
+    const src = re.keywordSource || re.source;
     const SKIP = new Set(["the", "and", "for", "with", "network", "design", "issue", "analys"]);
-    let m;
-    while ((m = re2.exec(src)) !== null) {
-        const w = m[0];
-        if (SKIP.has(w.toLowerCase())) continue;
-        words.add(w);
-        if (words.size >= limit) break;
+    const isWordChar = (c) => /[A-Za-z0-9]/.test(c || "");
+    const words = new Set();
+    let tok = "";
+    const flush = () => {
+        if (tok.length >= 3 && /^[A-Za-z]/.test(tok) && !SKIP.has(tok.toLowerCase())) words.add(tok);
+        tok = "";
+    };
+    for (let i = 0; i < src.length && words.size < limit; i++) {
+        const c = src[i];
+        if (c === "\\") { flush(); i++; continue; }
+        if (c === "(" && isWordChar(src[i - 1]) && src[i - 2] !== "\\") {
+            // Suffix group: append its first alternative, skip the rest.
+            let j = i + 1;
+            if (src[j] === "?" && src[j + 1] === ":") j += 2;
+            let alt = "";
+            while (isWordChar(src[j])) alt += src[j++];
+            let depth = 1;
+            for (j = i + 1; j < src.length && depth > 0; j++) {
+                if (src[j] === "\\") { j++; continue; }
+                if (src[j] === "(") depth++;
+                else if (src[j] === ")") depth--;
+            }
+            tok += alt;
+            i = j - 1;
+            continue;
+        }
+        if (isWordChar(c)) { tok += c; continue; }
+        flush();
     }
-    return [...words].join(", ");
+    flush();
+    return [...words].slice(0, limit).join(", ");
 }
 
 // ── Source validation (used by both build and --check) ────────────────────

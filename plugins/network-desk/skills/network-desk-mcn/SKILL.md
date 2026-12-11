@@ -1,6 +1,6 @@
 ---
 name: network-desk-mcn
-description: "☁️ Multi-Cloud Networking — Multi-Cloud Networking. Transit design, cross-cloud addressing, service mapping, latency/cost comparison. Use for: multi, cloud, connect, transit, cross, architecture, interconnect, service, mapping, across, between."
+description: "☁️ Multi-Cloud Networking — Multi-Cloud Networking. Transit design, cross-cloud addressing, service mapping, latency/cost comparison. Use for: multi, cloud, connect, transit, cross, architecture, interconnect, service, mapping, across, between, Azure, AWS, GCP."
 metadata:
   specialist: multi-cloud-net
   displayName: "☁️ Multi-Cloud Networking"

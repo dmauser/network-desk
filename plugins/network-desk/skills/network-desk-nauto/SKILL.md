@@ -1,6 +1,6 @@
 ---
 name: network-desk-nauto
-description: "🔄 Network Automation & GitOps — Network Automation & GitOps. CI/CD pipelines, drift detection, policy-as-code, testing, rollback. Use for: automat, GitOps, pipeline, drift, detect, policy, code, testing, rollback, terraform, automation, bicep."
+description: "🔄 Network Automation & GitOps — Network Automation & GitOps. CI/CD pipelines, drift detection, policy-as-code, testing, rollback. Use for: automat, pipelines, testing, rollback, change, management, GitOps, drift, detect, configuration, policy, code, OPA, Rego."
 metadata:
   specialist: network-automation
   displayName: "🔄 Network Automation & GitOps"

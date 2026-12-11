@@ -33,6 +33,8 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 - The Copilot prompt hook injects the full validation directive only alongside a fresh routing
   hint, instead of on every matching prompt (it already travels with every `cn_role`/`cn_skill`
   result). This saves ~3.7k characters of context per follow-up turn.
+- **Tighter routing triggers.** Ambiguous trigger terms now fire only when the prompt also contains a networking term. Examples: `troubleshoot`, `cost`/`budget`/`how much`, `terraform`/`bicep`/`ansible`, `SSE`, `private access`, `ASG`, `cache key`, `service endpoint`, `drift detection`, `growth model`, and "create a … report/PDF". A new `trigger({ strong, weak, context })` helper in `registry.mjs` does this. On a test corpus, everyday coding prompts that route to a specialist dropped from 31 of 34 to 0 of 51, with no misses on 40 networking prompts. README examples that miss their specialist dropped from 12 of 66 to 0. Covered by `tests/routing.test.mjs`.
+- Copilot plugin skill descriptions list readable trigger keywords (e.g. "policy", "Application") instead of regex fragments ("polic, ies", "lication").
 - `package.json` description corrected from "11 specialist agents" to 20 (it also feeds
   `.github/plugin/marketplace.json`).
 

@@ -1,6 +1,6 @@
 ---
 name: network-desk-pl
-description: "🔒 Private Link Engineer — Private Link / Endpoints. Endpoint design, private DNS integration, service exposure, security review. Use for: Private, Link, Endpoint, Service, Connect, PSC, service, endpoint, subnet, DNS, PrivateLink."
+description: "🔒 Private Link Engineer — Private Link / Endpoints. Endpoint design, private DNS integration, service exposure, security review. Use for: Private, Link, Endpoints, Service, Connect, PrivateLink, subnet, DNS, PSC, service, endpoints."
 metadata:
   specialist: private-link
   displayName: "🔒 Private Link Engineer"

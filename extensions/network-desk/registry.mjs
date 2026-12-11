@@ -9,6 +9,33 @@
 // This module intentionally imports nothing (no @github/copilot-sdk, no
 // node:*) so it can be loaded by a plain Node process outside the CLI host.
 
+// ── Routing triggers ─────────────────────────────────────────────────────────
+//
+// A trigger has STRONG terms that only ever mean networking (they match on
+// their own) and optional WEAK terms that are ambiguous outside networking
+// ("troubleshoot", "cost", "terraform", "SSE", "cache key"). A weak term only
+// matches when the prompt ALSO contains a networking context term, so
+// "troubleshoot my python test" or "add a pricing page" no longer route to a
+// specialist. The extension is active in every repo, so false positives inject
+// several KB of networking context into unrelated sessions.
+//
+// Write \b explicitly inside each alternative (terms like "$/GB" can't take one).
+
+// Networking context nouns. Deliberately excludes bare cloud names (Azure/AWS/
+// GCP), "route"/"routing" (web routers), "throughput", "connection" and
+// Kubernetes terms, which are common in non-networking prompts.
+const NET_CONTEXT = String.raw`\b(?:network(?:s|ing)?|VNets?|VPCs?|subnets?|CIDRs?|firewalls?|NSGs?|security\s+groups?|load\s+balanc\w*|(?:VPN|NAT|app(?:lication)?|internet|transit|virtual\s+network|local\s+network|ExpressRoute|egress)\s+gateways?|VPNs?|hub[-\s]?(?:and[-\s])?spoke|IPsec|ExpressRoute|Direct\s+Connect|Interconnect|peering|egress|ingress|bandwidth|[MG]bps|DNS|BGP|NAT|IPv[46]|IP\s+(?:address|range|plan)\w*|public\s+IPs?|packets?|TCP|UDP|ICMP|TLS|CDN|Front\s+Door|CloudFront|Private\s+(?:Link|Endpoints?)|data\s+transfer|NVAs?|vWAN|Virtual\s+WAN|SD[-\s]?WAN|route\s+tables?|UDRs?|circuits?|tunnels?|WAF)\b`;
+
+function trigger({ strong, weak, context = NET_CONTEXT }) {
+    const parts = [];
+    if (strong) parts.push(`(?:${strong})`);
+    if (weak) parts.push(`^(?=[\\s\\S]*?(?:${weak}))(?=[\\s\\S]*?(?:${context}))`);
+    const re = new RegExp(parts.join("|"), "i");
+    // Human-readable term list for generators (skips the context lookahead).
+    re.keywordSource = [strong, weak].filter(Boolean).join("|");
+    return re;
+}
+
 export const REGISTRY = {
     vnet: {
         dir: "vnet-architect",
@@ -74,7 +101,11 @@ export const REGISTRY = {
         name: "DNS Specialist",
         summary: "Zone/resolver design, DNSSEC, record audits, migrations, resolution debugging",
         icon: "🌐",
-        trigger: /\b(DNS|domain\s+name|name\s+resolution|Route\s*53|Cloud\s+DNS|Private\s+DNS|DNS\s+(zone|resolver|forward|record|migration)|split[-\s]?horizon|conditional\s+forward)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:DNS|domain\s+name|name\s+resolution|Route\s*53|Cloud\s+DNS|Private\s+DNS|split[-\s]?horizon|conditional\s+forward\w*|NXDOMAIN|SERVFAIL|privatelink\.)`,
+            weak: String.raw`\b(?:can'?t\s+resolve|cannot\s+resolve|resolv(?:e|ing|ution)\s+(?:fail\w*|issues?|errors?))`,
+            context: String.raw`\b(?:VMs?|hosts?|hostnames?|FQDNs?|domains?|zones?|resolvers?|records?|privatelink|VNets?|VPCs?)\b`,
+        }),
         guidance: "Covers Azure DNS, AWS Route 53, GCP Cloud DNS, and hybrid DNS resolution.",
         skills: {
             "zone-design": "DNS zone architecture — public vs private, split-horizon, zone delegation.",
@@ -91,7 +122,11 @@ export const REGISTRY = {
         name: "Private Link Engineer",
         summary: "Endpoint design, private DNS integration, service exposure, security review",
         icon: "🔒",
-        trigger: /\b(Private\s+(Link|Endpoint|Service\s+Connect)|PSC|service\s+endpoint|PE\s+(subnet|DNS)|PrivateLink)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:Private\s+(?:Link|Endpoints?|Service\s+Connect)|PrivateLink|PE\s+(?:subnet|DNS)|PSC)\b`,
+            weak: String.raw`\bservice\s+endpoints?\b`,
+            context: String.raw`\b(?:VNets?|VPCs?|subnets?|Azure|storage|private|NSGs?)\b`,
+        }),
         guidance: "Covers Azure Private Link/Endpoints, AWS PrivateLink, GCP Private Service Connect.",
         skills: {
             "endpoint-design": "Private endpoint architecture — subnet placement, DNS integration, approval workflows.",
@@ -125,7 +160,10 @@ export const REGISTRY = {
         name: "Network Security",
         summary: "NSG/SG audits, segmentation, Zero Trust, WAF, DDoS, compliance (CIS/NIST/PCI)",
         icon: "🛡️",
-        trigger: /\b(NSG|network\s+security\s+group|security\s+group|ASG|DDoS|micro[-\s]?segment|zero[-\s]?trust\s+network|flow\s+log\s+(analys|secur)|network\s+compliance|CIS\s+bench|network\s+segmentation)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:NSGs?|network\s+security\s+groups?|security\s+groups?|application\s+security\s+groups?|DDoS|micro[-\s]?segment\w*|zero[-\s]?trust\s+network\w*|flow\s+logs?\s+(?:analys|secur)\w*|network\s+(?:compliance|segmentation))`,
+            weak: String.raw`\b(?:ASGs?|CIS\s+bench\w*|PCI[-\s]?DSS|NIST|compliance|hardening|segmentation)\b`,
+        }),
         guidance: "Covers NSGs, security groups, DDoS protection, micro-segmentation across all clouds.",
         skills: {
             "nsg-audit": "Audit NSG/Security Group rules — overly permissive, unused, conflicting, priority gaps.",
@@ -144,7 +182,10 @@ export const REGISTRY = {
         name: "Network Troubleshooter",
         summary: "Connectivity tests, packet capture, PCAP analysis, latency, routing, NAT, MTU, TLS",
         icon: "🔧",
-        trigger: /\b(troubleshoot|packet\s+capture|traceroute|Network\s+Watcher|IP\s+flow\s+verify|connection\s+troubleshoot|latency\s+(issue|analys|spike)|routing\s+(table|debug|issue)|MTU|SNAT\s+port|NAT\s+(gateway|debug|issue)|Reachability\s+Analyzer)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:packet\s+captures?|traceroute|tracert|tcpdump|Wireshark|Network\s+Watcher|IP\s+flow\s+verify|connection\s+troubleshoot\w*|Reachability\s+Analyzer|MTU|MSS\s+clamp\w*|SNAT\s+ports?|NAT\s+(?:gateway|debug|issues?)|effective\s+routes?|asymmetric\s+routing)`,
+            weak: String.raw`\b(?:troubleshoot\w*|debug\w*|diagnos\w*|can'?t\s+(?:reach|connect|ping)|cannot\s+(?:reach|connect|ping)|unreachable|tim(?:ing|es?|ed)\s*out|connectivity|latency|packet\s+loss|jitter|routing\s+(?:debug|issues?|problems?)|TCP\s+resets?|dropp(?:ed|ing)\s+(?:packets|connections))`,
+        }),
         guidance: "Uses Network Watcher, VPC Reachability Analyzer, and standard diagnostic tools. For packet-level investigations: pair `packet-capture` (capture mechanics) with `pcap-analysis` (deep analysis of the resulting .pcap/.pcapng).",
         skills: {
             "connectivity-test": "Connectivity testing strategy — TCP/ICMP probes, traceroute, Network Watcher tools.",
@@ -180,7 +221,10 @@ export const REGISTRY = {
         name: "Network Monitor",
         summary: "Flow logs, traffic analytics, connection/synthetic monitors, alerts, dashboards",
         icon: "📊",
-        trigger: /\b(network\s+monitor|Connection\s+Monitor|traffic\s+analytics|flow\s+log|network\s+(alert|dashboard|baseline|observ)|NSG\s+flow|VPC\s+flow|network\s+metric)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:network\s+monitor\w*|Connection\s+Monitor|traffic\s+analytics|flow\s+logs?|network\s+(?:alert|dashboard|baseline|observ|metric)\w*|NSG\s+flow|VPC\s+flow)`,
+            weak: String.raw`\b(?:monitor\w*|dashboards?|alert(?:s|ing)?|utili[sz]ation|metrics?|observability|telemetry|baselines?)\b`,
+        }),
         guidance: "Covers flow logs, traffic analytics, connection monitors, and alerting across all clouds.",
         skills: {
             "flow-log-setup": "Flow log configuration — NSG flow logs, VPC flow logs, storage/Log Analytics setup.",
@@ -198,7 +242,10 @@ export const REGISTRY = {
         name: "Multi-Cloud Networking",
         summary: "Transit design, cross-cloud addressing, service mapping, latency/cost comparison",
         icon: "☁️",
-        trigger: /\b(multi[-\s]?cloud\s+(network|connect|transit)|cross[-\s]?cloud|cloud[-\s]?to[-\s]?cloud|transit\s+(architecture|design)|cloud\s+interconnect\s+design|service\s+mapping\s+(across|between)\s+cloud)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:multi[-\s]?cloud\s+(?:network|connect|transit)\w*|cross[-\s]?cloud|cloud[-\s]?to[-\s]?cloud|transit\s+(?:architecture|design)|cloud\s+interconnect\s+design|service\s+mapping\s+(?:across|between)\s+cloud)`,
+            weak: String.raw`\b(?:across\s+(?:Azure|AWS|GCP|clouds)|(?:Azure|AWS|GCP)\s*(?:,|and|vs\.?|\/)\s*(?:Azure|AWS|GCP)|equivalent\s+(?:networking\s+)?services?)`,
+        }),
         guidance: "Covers cross-cloud connectivity architectures, service equivalency mapping, and cost analysis.",
         skills: {
             "transit-design": "Multi-cloud transit architecture — VPN mesh, cloud-native interconnects, NVA transit.",
@@ -214,7 +261,10 @@ export const REGISTRY = {
         name: "Pricing Analyst",
         summary: "Egress/VPN/circuit/LB/firewall pricing, cross-cloud cost compare & optimization",
         icon: "💰",
-        trigger: /\b(pric(e|ing)|retail\s+price|list\s+price|\$\/GB|per[-\s]?GB|hourly\s+rate|egress\s+price|cost\s+(estimat|compar|analy|optim|break)|egress\s+cost|data\s+transfer\s+cost|TCO|total\s+cost|network\s+cost|billing|budget|monthly\s+cost|how\s+much\s+(does|will|is)|cheaper|expensive|save\s+money|cost\s+saving|right[-\s]?siz)/i,
+        trigger: trigger({
+            strong: String.raw`\$\s*\/\s*GB|\b(?:per[-\s]?GB|retail\s+prices?\s+API|(?:egress|data\s+transfer|network(?:ing)?|bandwidth|VPN|ExpressRoute|Direct\s+Connect|Interconnect|NAT\s+gateway|firewall|load\s+balancer|App(?:lication)?\s+Gateway|Front\s+Door|CDN|CloudFront|private\s+(?:endpoint|link)|public\s+IP|peering)\s+(?:costs?|pric(?:e|es|ing)|fees?|charges?|spend|bill(?:ing)?))`,
+            weak: String.raw`\b(?:pric(?:e|es|ing)|costs?|TCO|total\s+cost|billing|budget\w*|cheaper|cheapest|expensive|how\s+much|save\s+money|cost\s+saving\w*|right[-\s]?siz\w*|break[-\s]?even)`,
+        }),
         guidance: "Covers Azure, AWS, and GCP networking costs. MANDATORY: every numeric price MUST be fetched from a live pricing API before it is quoted — never a hard-coded, cached, or model-recalled rate. Azure prices via the `retail-prices-api` skill (echo the $filter, region, SKU/meter, retailPrice, effectiveStartDate, currency, and retrieval timestamp); AWS prices via the AWS Price List Query API (GetProducts); GCP prices via the Cloud Billing Catalog API (services/.../skus) — each echoing the equivalent query, region/SKU, unit price, currency, and retrieval timestamp. Only fall back to values explicitly flagged 'INDICATIVE — not fetched from a live pricing API' when a provider's API is unreachable.",
         skills: {
             "retail-prices-api": "Fetch authoritative live Azure network rates from the Azure Retail Prices API — OData $filter for Bandwidth/egress, VPN/ExpressRoute gateways, Load Balancer/App Gateway, Azure Firewall, NAT Gateway, Public IP, Front Door, Private Link, DNS; region/SKU/meter selection, paging, currency. Also covers AWS (Price List Query API) and GCP (Cloud Billing Catalog API) for non-Azure rates.",
@@ -234,7 +284,10 @@ export const REGISTRY = {
         name: "IaC Generator",
         summary: "Bicep, Terraform, Ansible, ARM for networking resources",
         icon: "📐",
-        trigger: /\b(bicep|terraform|arm\s+template|ansible|infra(structure)?[-\s]+(as[-\s]+code|code)|IaC|generate\s+(bicep|terraform|arm|ansible)|network\s+deployment\s+(template|code)|deploy\s+network(ing)?\s+(template|code))/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:network\s+deployment\s+(?:template|code)|deploy\s+network(?:ing)?\s+(?:template|code))`,
+            weak: String.raw`\b(?:bicep|terraform|arm\s+templates?|ansible|infra(?:structure)?[-\s]+(?:as[-\s]+code|code)|IaC|pulumi|cloudformation)\b`,
+        }),
         guidance: "Generates production-ready Infrastructure-as-Code for networking across Azure, AWS, and GCP. Supports Bicep, Terraform, Ansible, ARM. Code generation only — never executes deployments. Always provide validation commands before deployment commands.",
         skills: {
             "bicep-gen": "Generate Azure Bicep templates for networking resources — VNets, firewalls, VPN gateways, private endpoints, NSGs, route tables.",
@@ -249,7 +302,11 @@ export const REGISTRY = {
         name: "Container Networking",
         summary: "CNI selection, network policy, service mesh, ingress, multi-cluster (AKS/EKS/GKE)",
         icon: "🐳",
-        trigger: /\b(CNI|container\s+network|kubernetes\s+network|k8s\s+network|network\s+polic(y|ies)|service\s+mesh|istio|linkerd|cilium|calico|ingress\s+controller|Gateway\s+API|pod[-\s]+(to[-\s]+pod|network|cidr)|cluster\s+mesh|AKS\s+network|EKS\s+network|GKE\s+network)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:CNI|container\s+network\w*|kubernetes\s+network\w*|k8s\s+network\w*|network\s+polic(?:y|ies)|service\s+mesh|istio|linkerd|cilium|calico|ingress\s+controllers?|pod[-\s]+(?:to[-\s]+pod|network|cidr)|cluster\s+mesh|(?:AKS|EKS|GKE)\s+network\w*)`,
+            weak: String.raw`\bGateway\s+API\b`,
+            context: String.raw`\b(?:Kubernetes|k8s|AKS|EKS|GKE|clusters?|ingress|HTTPRoute|Envoy|Istio|Cilium)\b`,
+        }),
         guidance: "Covers Kubernetes/container networking across AKS, EKS, and GKE — CNI plugins, network policies, service mesh, ingress controllers, Gateway API, and multi-cluster connectivity.",
         skills: {
             "cni-selection": "CNI plugin comparison and selection — Azure CNI, Calico, Cilium, Flannel, WeaveNet. Decision matrix for AKS/EKS/GKE.",
@@ -266,7 +323,11 @@ export const REGISTRY = {
         name: "CDN & Edge Networking",
         summary: "Front Door/CloudFront/Cloud CDN, edge routing, caching, edge WAF",
         icon: "🌐",
-        trigger: /\b(CDN|content\s+delivery|Front\s+Door|CloudFront|Cloud\s+CDN|edge\s+(network|routing|compute)|cache\s+(optim|strateg|key|purg)|origin\s+(shield|group|failover)|Anycast|POP\s+(location|select)|WAF\s+at\s+edge)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:CDN|content\s+delivery|Front\s+Door|CloudFront|Cloud\s+CDN|edge\s+(?:network|routing|compute)|origin\s+(?:shield|group|failover)|Anycast|POP\s+(?:location|select)\w*|WAF\s+(?:rules?\s+)?at\s+(?:the\s+)?edge)`,
+            weak: String.raw`\b(?:cache\s+(?:optim|strateg|key|purg|hit|miss|rule)\w*|caching|edge)\b`,
+            context: String.raw`\b(?:CDN|origins?|Front\s+Door|CloudFront|Akamai|Cloudflare|Fastly|POPs?|WAF|bots?|HTTP|API\s+responses?|Cache-Control|TTLs?|static\s+(?:assets|content))\b`,
+        }),
         guidance: "Covers Azure Front Door, AWS CloudFront, GCP Cloud CDN, edge compute, caching strategies, and WAF at the edge.",
         skills: {
             "cdn-design": "CDN architecture — Azure Front Door, CloudFront, Cloud CDN. Origins, failover, private origins, HTTP/3.",
@@ -282,7 +343,10 @@ export const REGISTRY = {
         name: "Network Automation & GitOps",
         summary: "CI/CD pipelines, drift detection, policy-as-code, testing, rollback",
         icon: "🔄",
-        trigger: /\b(network\s+automat|GitOps\s+network|CI[\s/]?CD\s+network|pipeline\s+network|drift\s+detect|policy[-\s]+as[-\s]+code|network\s+testing|network\s+rollback|terraform\s+(pipeline|ci|automation)|bicep\s+(pipeline|ci|automation))/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:network\s+(?:automat\w*|CI\s*\/?\s*CD|pipelines?|testing|rollback|change\s+management)|GitOps\s+(?:for\s+)?network\w*|CI\s*\/?\s*CD\s+(?:for\s+)?network\w*|pipelines?\s+(?:for\s+)?network\w*)`,
+            weak: String.raw`\b(?:drift\s+detect\w*|config(?:uration)?\s+drift|policy[-\s]+as[-\s]+code|OPA|Rego|Checkov|tfsec|pipelines?|GitHub\s+Actions|Azure\s+DevOps|GitOps|rollbacks?|blue[-\s]green|canary)\b`,
+        }),
         guidance: "Covers CI/CD pipelines for network changes, GitOps workflows, drift detection, policy-as-code, automated testing, and rollback strategies.",
         skills: {
             "pipeline-design": "CI/CD pipeline design for network IaC — GitHub Actions, Azure DevOps, stages, approvals, secrets.",
@@ -298,7 +362,11 @@ export const REGISTRY = {
         name: "SASE / SSE",
         summary: "SASE architecture, ZTNA, SWG/CASB, SD-WAN integration, vendor comparison",
         icon: "🛡️",
-        trigger: /\b(SASE|SSE|zero\s+trust\s+network|ZTNA|secure\s+web\s+gateway|SWG|CASB|cloud\s+access\s+security|FWaaS|Prisma\s+Access|Netskope|security\s+service\s+edge|private\s+access|internet\s+access\s+gateway)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:SASE|ZTNA|zero\s+trust\s+network\w*|secure\s+web\s+gateway|CASB|cloud\s+access\s+security|FWaaS|Prisma\s+Access|Netskope|security\s+service\s+edge|internet\s+access\s+gateway)`,
+            weak: String.raw`\b(?:SSE|SWG|private\s+access|internet\s+access)\b`,
+            context: String.raw`\b(?:SASE|ZTNA|SWG|CASB|Zscaler|Netskope|Prisma|Entra|Cloudflare\s+One|vendors?|zero\s+trust|security|remote\s+access|branch(?:es)?|VPN)\b`,
+        }),
         guidance: "Covers SASE/SSE architecture, Zero Trust Network Access, SWG, CASB, SD-WAN integration, and vendor comparison (Zscaler, Palo Alto Prisma, Netskope, Microsoft, Cisco, Fortinet).",
         skills: {
             "architecture": "SASE/SSE architecture design — framework components, deployment models, migration from legacy VPN/proxy.",
@@ -314,7 +382,10 @@ export const REGISTRY = {
         name: "Network Capacity Planning",
         summary: "Bandwidth forecasting, gateway sizing, throughput, scalability, growth",
         icon: "📏",
-        trigger: /\b(capacity\s+plan|bandwidth\s+forecast|gateway\s+siz(e|ing)|throughput\s+calc|network\s+scalab|growth\s+model|network\s+limit|subscription\s+limit|scale\s+limit|network\s+capacity)/i,
+        trigger: trigger({
+            strong: String.raw`\b(?:bandwidth\s+forecast\w*|gateway\s+(?:siz(?:e|ing)|SKUs?)|throughput\s+calc\w*|network\s+(?:scalab\w*|limits?|capacity)|(?:single[-\s]flow|TCP)\s+throughput|bandwidth[-\s]delay)`,
+            weak: String.raw`\b(?:capacity\s+plan\w*|growth\s+model\w*|subscription\s+limits?|scale\s+limits?|quotas?|forecast\w*|siz(?:e|ing)|SKUs?|throughput)\b`,
+        }),
         guidance: "Covers bandwidth forecasting, gateway/service sizing, throughput calculations, scalability limits, and growth modeling for cloud networking resources.",
         skills: {
             "bandwidth-forecast": "Bandwidth forecasting — traffic modeling, baseline establishment, growth projections, threshold alerts.",
@@ -346,7 +417,10 @@ export const REGISTRY = {
         name: "Report Builder",
         summary: "Polished MD/HTML/PDF/DOCX reports & XLSX models from any specialist's findings",
         icon: "📄",
-        trigger: /\b(create|generate|produce|prepare|build|export|render|package|compile)\b[^.\n]{0,60}\b(report|deliverable|documentation|write[-\s]?up|pdf|docx|word\s+document|xlsx|excel\s+(workbook|model)|html\s+report|workbook)\b|\b(report|deliverable|write[-\s]?up|analysis)\b[^.\n]{0,40}\b(as|to|into|in)\b[^.\n]{0,20}\b(pdf|docx|word|xlsx|excel|html|markdown)\b/i,
+        trigger: trigger({
+            weak: String.raw`\b(?:create|generate|produce|prepare|build|export|render|package|compile)\b[^.\n]{0,60}\b(?:report|deliverable|documentation|write[-\s]?up|pdf|docx|word\s+document|xlsx|excel\s+(?:workbook|model)|html\s+report|workbook)\b|\b(?:report|deliverable|write[-\s]?up|analysis)\b[^.\n]{0,40}\b(?:as|to|into|in)\b[^.\n]{0,20}\b(?:pdf|docx|word|xlsx|excel|html|markdown)\b`,
+            context: String.raw`${NET_CONTEXT}|\bnetwork[-\s]?desk\b|\b(?:findings|topology)\b`,
+        }),
         guidance: "Packages findings from the domain specialists into polished deliverables (Markdown/HTML/PDF/DOCX/XLSX). This is a packaging/rendering specialist — do the technical analysis with the relevant domain specialist FIRST, then use report-builder to structure and render it. Renderer scripts ship in the extension's `renderers/` directory; render to the standard `network-desk/<specialist>/reports/` location and keep the Markdown/JSON source alongside the output. Rendering only — never modifies live infrastructure.",
         skills: {
             "report-structure": "Standard report skeleton (exec summary → scope → findings table → diagram → recommendations → references), quality checklist, and format-selection matrix.",

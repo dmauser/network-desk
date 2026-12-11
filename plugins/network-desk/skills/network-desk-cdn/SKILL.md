@@ -1,6 +1,6 @@
 ---
 name: network-desk-cdn
-description: "🌐 CDN & Edge Networking — CDN & Edge Networking. Front Door/CloudFront/Cloud CDN, edge routing, caching, edge WAF. Use for: CDN, content, delivery, Front, Door, CloudFront, Cloud, edge, routing, compute, cache, optim, strateg, key."
+description: "🌐 CDN & Edge Networking — CDN & Edge Networking. Front Door/CloudFront/Cloud CDN, edge routing, caching, edge WAF. Use for: CDN, content, delivery, Front, Door, CloudFront, Cloud, edge, routing, compute, origin, shield, group, failover."
 metadata:
   specialist: cdn-edge
   displayName: "🌐 CDN & Edge Networking"

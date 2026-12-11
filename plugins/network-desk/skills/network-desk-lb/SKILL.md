@@ -1,6 +1,6 @@
 ---
 name: network-desk-lb
-description: "⚖️ Load Balancer — Load Balancing. L4/L7 selection, health probes, TLS offload/certs, WAF rules, routing, troubleshooting. Use for: load, balanc, ALB, NLB, GLB, App, lication, Gateway, Front, Door, Traffic, Manager, health, probe."
+description: "⚖️ Load Balancer — Load Balancing. L4/L7 selection, health probes, TLS offload/certs, WAF rules, routing, troubleshooting. Use for: load, balanc, ALB, NLB, GLB, Application, Gateway, Front, Door, Traffic, Manager, health, probe, backend."
 metadata:
   specialist: load-balancer
   displayName: "⚖️ Load Balancer"

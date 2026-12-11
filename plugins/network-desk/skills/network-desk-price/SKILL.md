@@ -1,6 +1,6 @@
 ---
 name: network-desk-price
-description: "💰 Pricing Analyst — Network Pricing. Egress/VPN/circuit/LB/firewall pricing, cross-cloud cost compare & optimization. Use for: pric, ing, retail, price, list, per, hourly, rate, egress, cost, estimat, compar, analy, optim."
+description: "💰 Pricing Analyst — Network Pricing. Egress/VPN/circuit/LB/firewall pricing, cross-cloud cost compare & optimization. Use for: per, retail, prices, API, egress, data, transfer, networking, bandwidth, VPN, ExpressRoute, Direct, Connect, Interconnect."
 metadata:
   specialist: pricing-analyst
   displayName: "💰 Pricing Analyst"

@@ -1,6 +1,6 @@
 ---
 name: network-desk-nmon
-description: "📊 Network Monitor — Network Monitoring. Flow logs, traffic analytics, connection/synthetic monitors, alerts, dashboards. Use for: monitor, Connection, Monitor, traffic, analytics, flow, log, alert, dashboard, baseline, observ, NSG, VPC, metric."
+description: "📊 Network Monitor — Network Monitoring. Flow logs, traffic analytics, connection/synthetic monitors, alerts, dashboards. Use for: monitor, Connection, Monitor, traffic, analytics, flow, logs, alert, dashboard, baseline, observ, metric, NSG, VPC."
 metadata:
   specialist: network-monitor
   displayName: "📊 Network Monitor"
