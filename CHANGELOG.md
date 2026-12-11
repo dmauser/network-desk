@@ -8,6 +8,11 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+## [2.4.1] - 2026-12-11
+
+### Changed
+- **Claude Code:** the router skill is now `/network-desk:ask` instead of the redundant `/network-desk:network-desk`. Claude prefixes plugin skills with the plugin name, so naming the skill after the plugin repeated it. Automatic use of the skill is unchanged.
+
 ## [2.4.0] - 2026-12-11
 
 Network Desk now runs in **Claude Code** as well as GitHub Copilot CLI, with tighter routing so everyday coding prompts are no longer sent to networking specialists.
@@ -393,7 +398,8 @@ Orchestrator prompts (`ORCHESTRATORS.fw`, `.lb`, `.dns`, `.hyb`, `.nsec`, `.ntsh
 
 ---
 
-[Unreleased]: https://github.com/dmauser/network-desk/compare/v2.4.0...HEAD
+[Unreleased]: https://github.com/dmauser/network-desk/compare/v2.4.1...HEAD
+[2.4.1]: https://github.com/dmauser/network-desk/compare/v2.4.0...v2.4.1
 [2.4.0]: https://github.com/dmauser/network-desk/compare/v2.2.1...v2.4.0
 [2.2.1]: https://github.com/dmauser/network-desk/compare/v2.1.0...v2.2.1
 [2.1.0]: https://github.com/dmauser/network-desk/compare/v2.0.0...v2.1.0

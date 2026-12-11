@@ -5,7 +5,7 @@
 // Builds plugins/network-desk-claude/ from the single source of truth:
 //   extensions/network-desk/   → runtime/  (minus the Copilot-only extension.mjs
 //                                           and these build scripts)
-//   REGISTRY (registry.mjs)    → skills/network-desk/SKILL.md (router skill)
+//   REGISTRY (registry.mjs)    → skills/ask/SKILL.md (router skill, /network-desk:ask)
 //   package.json               → .claude-plugin/plugin.json (version etc.)
 // plus .mcp.json (launches runtime/mcp-server.mjs on node) and the repo-root
 // Claude marketplace manifest .claude-plugin/marketplace.json.
@@ -27,6 +27,9 @@ import { REGISTRY, buildValidationNote } from "../registry.mjs";
 const EXT_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 const REPO = resolve(EXT_ROOT, "..", "..");
 const PLUGIN_ID = "network-desk";
+// Claude namespaces plugin skills as /<plugin>:<skill>. Naming the router skill
+// after the plugin produced the redundant "/network-desk:network-desk".
+const ROUTER_SKILL = "ask";
 const OUT_REL = `plugins/${PLUGIN_ID}-claude`;
 const OUT = join(REPO, ...OUT_REL.split("/"));
 const MARKETPLACE = join(REPO, ".claude-plugin", "marketplace.json");
@@ -108,7 +111,7 @@ function routerSkill() {
     }).join("\n");
 
     return `---
-name: ${PLUGIN_ID}
+name: ${ROUTER_SKILL}
 description: "${oneLine(desc)}"
 ---
 
@@ -183,7 +186,7 @@ function expected() {
     files.set(".mcp.json", json({
         mcpServers: { [PLUGIN_ID]: { command: "node", args: ["${CLAUDE_PLUGIN_ROOT}/runtime/mcp-server.mjs"] } },
     }));
-    files.set(`skills/${PLUGIN_ID}/SKILL.md`, Buffer.from(routerSkill()));
+    files.set(`skills/${ROUTER_SKILL}/SKILL.md`, Buffer.from(routerSkill()));
     files.set("README.md", Buffer.from(readme()));
     return files;
 }

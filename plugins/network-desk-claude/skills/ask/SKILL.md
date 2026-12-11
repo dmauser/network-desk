@@ -1,5 +1,5 @@
 ---
-name: network-desk
+name: ask
 description: "Use for ANY cloud-networking task — VNet/VPC and subnet/CIDR design, hub-spoke and peering, firewalls (Azure Firewall, AWS NFW, Palo Alto, FortiGate, Check Point, Cisco, Juniper, Zscaler and more), NSGs/security groups, load balancers / App Gateway / Front Door, DNS, Private Link / private endpoints, VPN / ExpressRoute / Direct Connect / BGP, network troubleshooting / packet capture / MTU / NAT, Virtual WAN / SD-WAN, network monitoring / flow logs, multi-cloud networking, network pricing / egress cost, Bicep / Terraform / Ansible for networking, Kubernetes / container networking, CDN / edge, network automation / GitOps, SASE / SSE / ZTNA, capacity planning, IPv6, or packaging network findings into reports. Routes to the right Network Desk specialist via the network-desk MCP tools."
 ---
 
