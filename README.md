@@ -3,7 +3,7 @@
 [![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](LICENSE)
 [![Node.js >= 18](https://img.shields.io/badge/node-%3E%3D18-brightgreen.svg)](https://nodejs.org/)
 
-**Your cloud networking AI team for GitHub Copilot CLI.** 20 specialist agents covering VNet design, firewalls (14 vendors), load balancing, DNS, private connectivity, IaC generation, container networking, CDN/edge, SASE/SSE, and more — routed automatically.
+**Your cloud networking AI team for GitHub Copilot CLI and Claude Code.** 20 specialist agents covering VNet design, firewalls (14 vendors), load balancing, DNS, private connectivity, IaC generation, container networking, CDN/edge, SASE/SSE, and more — routed automatically.
 
 ---
 
@@ -14,7 +14,7 @@
 | 🚀 | [Quick Start](#quick-start) | One-command install |
 | 💡 | [What is Network Desk?](#what-is-network-desk) | Overview and key concepts |
 | 👥 | [The Team](#the-team) | All 20 specialists at a glance |
-| 📦 | [Installation](#installation) | 6 ways to install (npx user-level, npx project-level, npm, Copilot prompt, manual, native plugin) |
+| 📦 | [Installation](#installation) | 7 ways to install (npx user-level, npx project-level, npm, Copilot prompt, manual, Copilot plugin, Claude Code plugin) |
 | 🖥️ | [CLI Reference](#cli-reference) | `init`, `plugin build`, `update`, `status`, `uninstall`, `--version` |
 | ⚙️ | [How It Works](#how-it-works) | Architecture, routing, and workflow |
 | 📚 | [Validation-first: per-cloud documentation MCP](#validation-first-per-cloud-documentation-mcp) | Authoritative validation of Azure/AWS/GCP facts |
@@ -34,7 +34,7 @@
 npx github:dmauser/network-desk init
 ```
 
-That's it. Launch Copilot CLI with experimental mode (`copilot --experimental`) in any repo and trigger the extension with **`@network-desk`** followed by what you need:
+That's it for **GitHub Copilot CLI**. Launch it with experimental mode (`copilot --experimental`) in any repo and trigger the extension with **`@network-desk`** followed by what you need:
 
 ```
 @network-desk design a hub-spoke VNet topology for a 3-tier app across dev/staging/prod
@@ -46,11 +46,27 @@ That's it. Launch Copilot CLI with experimental mode (`copilot --experimental`) 
 
 The coordinator picks the right specialist automatically and responds in plain language — no tool names to remember.
 
+**Using Claude Code instead?** Install the Claude plugin (see [Option G](#option-g--install-as-a-claude-code-plugin)):
+
+```
+/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk
+```
+
 ## What is Network Desk?
 
-Network Desk gives you a coordinated team of network specialist agents through [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli). Describe what you need — VNet design, firewall rules, DNS troubleshooting, hybrid connectivity, IaC generation, container networking, SASE architecture — and the coordinator routes your request to the right specialist automatically.
+Network Desk gives you a coordinated team of network specialist agents in [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli) and [Claude Code](https://docs.claude.com/en/docs/claude-code/overview). Describe what you need — VNet design, firewall rules, DNS troubleshooting, hybrid connectivity, IaC generation, container networking, SASE architecture — and the coordinator routes your request to the right specialist automatically.
 
 Each specialist operates within a defined area of domain expertise, supported by tailored guardrails and structured workflows. The coordinator is responsible for routing requests and orchestrating cross-domain interactions, eliminating the need for users to manage or select individual tools.
+
+**Supported hosts:**
+
+| Host | Install as | How it plugs in |
+|---|---|---|
+| GitHub Copilot CLI | SDK extension ([Options A–E](#option-a--user-level-install-recommended)) or Copilot plugin ([Option F](#option-f--install-as-a-native-copilot-cli-plugin)) | `cn_*` tools + prompt-routing hooks, or a coordinator agent + skills |
+| Claude Code (CLI, desktop app, IDE extensions) | Claude plugin ([Option G](#option-g--install-as-a-claude-code-plugin)) | Bundled MCP server with the same `cn_*` tools + a router skill |
+
+All forms are generated from one registry, so every host gets the same 20 specialists and skill depth.
 
 > **Analysis only** — Network Desk produces designs, configurations, IaC templates, and analysis for human review. It generates deployment code but does not execute deployments, modify live firewalls, or make changes to production networks.
 
@@ -89,9 +105,9 @@ Azure Firewall · AWS Network Firewall · GCP Cloud Firewall / Cloud Armor · Pa
 
 ### Prerequisites
 
-- [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli) installed and authenticated
-- [Node.js 18+](https://nodejs.org/)
-- **Experimental mode** (user-level install only) — enable with `copilot --experimental` or `/experimental` inside Copilot CLI. Not needed for project-level install (`init --project`)
+- [GitHub Copilot CLI](https://docs.github.com/copilot/concepts/agents/about-copilot-cli) installed and authenticated (Options A–F), **or** [Claude Code](https://docs.claude.com/en/docs/claude-code/overview) (Option G)
+- [Node.js 18+](https://nodejs.org/) (also runs the Claude plugin's MCP server)
+- **Experimental mode** (Copilot user-level install only) — enable with `copilot --experimental` or `/experimental` inside Copilot CLI. Not needed for project-level install (`init --project`)
 
 ### Option A — User-level install (recommended)
 
@@ -250,6 +266,49 @@ Remove it with `network-desk uninstall --plugin` (or `copilot plugin uninstall n
 
 Both are generated from the same registry. The plugin bundle lives in [`plugins/network-desk/`](plugins/network-desk/); regenerate it after registry changes with `network-desk plugin build`.
 
+### Option G — Install as a Claude Code plugin
+
+Network Desk also ships as a **Claude Code plugin** (works in the Claude Code CLI, the desktop app's Code tab, and IDE extensions). It bundles:
+
+- a **zero-dependency MCP server** (`network-desk`) exposing the same five tools as the Copilot extension — `cn_capabilities`, `cn_route`, `cn_role`, `cn_orchestrate`, `cn_skill` — over the same 20 specialists and their skill guides, and
+- a **router skill** (`network-desk`) that tells Claude when and how to use them.
+
+The only prerequisite is **Node.js 18+ on PATH** (the MCP server is plain Node, no `npm install`).
+
+**In Claude Code:**
+
+```
+/plugin marketplace add dmauser/network-desk
+/plugin install network-desk@network-desk
+```
+
+**From a shell (via the CLI helper or the `claude` CLI):**
+
+```bash
+npx github:dmauser/network-desk init --claude
+# or directly:
+claude plugin marketplace add dmauser/network-desk
+claude plugin install network-desk@network-desk
+```
+
+Restart Claude Code afterwards, then ask something like *"design a hub-spoke VNet for 3 spokes"* or *"what can Network Desk do?"*. Check the server with `claude mcp list` (look for `plugin:network-desk:network-desk … ✔ Connected`).
+
+For docs-MCP validation in Claude, add the per-cloud docs servers with `claude mcp add` (the specialists print the exact commands), e.g.:
+
+```bash
+claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+```
+
+Remove it with `network-desk uninstall --claude` (or `claude plugin uninstall network-desk@network-desk`). The plugin bundle lives in [`plugins/network-desk-claude/`](plugins/network-desk-claude/) and the marketplace manifest in [`.claude-plugin/marketplace.json`](.claude-plugin/marketplace.json); both are regenerated by `network-desk plugin build`.
+
+**Which form should I use?**
+
+| | Copilot extension (`init`) | Copilot plugin (`init --plugin`) | Claude plugin (`init --claude`) |
+|---|---|---|---|
+| Host | GitHub Copilot CLI | GitHub Copilot CLI | Claude Code |
+| Routing | Deterministic regex hooks + `cn_*` tools | LLM-driven via coordinator agent | Router skill + MCP server instructions + `cn_*` tools |
+| Specialist depth | Full | Full | Full |
+
 ### Verify installation
 
 After any install method, check that everything is in place:
@@ -261,6 +320,10 @@ npx github:dmauser/network-desk status
 # Or launch Copilot CLI and ask:
 copilot
 > show me the network-desk capabilities
+
+# Claude plugin (Option G): check the MCP server, then ask in Claude Code
+claude mcp list        # plugin:network-desk:network-desk … ✔ Connected
+> what can Network Desk do?
 ```
 
 You should see all 20 specialists listed with their tools.
@@ -289,6 +352,8 @@ network-desk update
 
 **Opt out of auto-check.** Set the environment variable `NETWORK_DESK_NO_UPDATE_CHECK=1` to disable the periodic GitHub poll entirely.
 
+For the **Claude plugin**, `network-desk update` runs `claude plugin marketplace update network-desk` and `claude plugin update network-desk@network-desk`. Inside Claude Code you can also use `/plugin` to update it. The Claude plugin does not run its own update check.
+
 Each install records its version in `<install-dir>/.install-meta.json`, and `network-desk status` will display it alongside the install date.
 
 See [CHANGELOG.md](CHANGELOG.md) for what's new in each release.
@@ -306,24 +371,28 @@ rm -rf ~/.copilot/extensions/network-desk
 Remove-Item -Recurse -Force "$env:USERPROFILE\.copilot\extensions\network-desk"
 ```
 
+Plugins: `network-desk uninstall --plugin` (Copilot) · `network-desk uninstall --claude` (Claude, or `/plugin uninstall network-desk@network-desk` inside Claude Code).
+
 ## CLI Reference
 
-The `network-desk` CLI manages installation of the Copilot extensions. You can run it via `npx` or install it globally.
+The `network-desk` CLI manages installation of the Copilot extension and the Copilot/Claude plugins. You can run it via `npx` or install it globally.
 
 | Command | Description |
 |---------|-------------|
 | `network-desk init` | Install/reinstall extensions to `~/.copilot/extensions/` |
 | `network-desk init --project` | Install extensions to `.github/extensions/` in current repo |
 | `network-desk init --plugin` | Install as a native Copilot CLI plugin (registers a local marketplace, then installs) |
-| `network-desk plugin build` | (Re)generate the plugin bundle in `plugins/network-desk/` from the registry source |
+| `network-desk init --claude` | Install as a Claude Code plugin (registers the marketplace, then `claude plugin install`) |
+| `network-desk plugin build` | (Re)generate the Copilot (`plugins/network-desk/`) and Claude (`plugins/network-desk-claude/`) bundles from the registry source |
 | `network-desk update` | Re-install over any existing user-level and/or project-level install (pulls latest from GitHub) |
 | `network-desk status` | Check installation status, version, and list available specialists |
 | `network-desk uninstall` | Remove installed extensions |
 | `network-desk uninstall --plugin` | Remove the installed Copilot CLI plugin |
+| `network-desk uninstall --claude` | Remove the installed Claude Code plugin |
 | `network-desk --version` | Print the installed CLI version |
 | `network-desk help` | Show CLI help |
 
-The extension also performs an **automatic update check** against GitHub once every 24 hours when a Copilot session starts, and prints a one-line notice if a newer version is available. Set `NETWORK_DESK_NO_UPDATE_CHECK=1` to disable. This is the extension's only outbound network request — see [Privacy](#privacy) / [PRIVACY.md](PRIVACY.md).
+The Copilot extension also performs an **automatic update check** against GitHub once every 24 hours when a Copilot session starts, and prints a one-line notice if a newer version is available. Set `NETWORK_DESK_NO_UPDATE_CHECK=1` to disable. This is the extension's only outbound network request — see [Privacy](#privacy) / [PRIVACY.md](PRIVACY.md).
 
 ## How It Works
 
@@ -350,6 +419,8 @@ You: @network-desk design a hub-spoke VNet with Azure Firewall and
 
 You never need to call individual tools — just describe what you need after `@network-desk` and the coordinator handles the rest.
 
+**In Claude Code** there is no `@network-desk` mention or prompt hook. The bundled `network-desk` skill and the MCP server's instructions tell Claude to call `cn_route` → `cn_role` → `cn_orchestrate` → `cn_skill` whenever you ask a cloud-networking question. Just ask, e.g. *"design a hub-spoke VNet with Azure Firewall"*, or name it explicitly (*"use Network Desk to …"*).
+
 ## Validation-first: per-cloud documentation MCP
 
 Network Desk treats an **official documentation MCP server** as its **primary source of truth for each cloud**. When the relevant server is configured, specialists validate every networking fact — service SKUs/tiers, limits & quotas, regional availability, feature support, pricing dimensions, and API/CLI/IaC syntax & versions — against current docs **before** stating it, treat the docs MCP as authoritative (if it contradicts built-in knowledge, **the docs MCP wins**), and cite the exact doc URL(s).
@@ -360,7 +431,7 @@ Network Desk treats an **official documentation MCP server** as its **primary so
 | **AWS** | [AWS Documentation MCP](https://github.com/awslabs/mcp/tree/main/src/aws-documentation-mcp-server) | `search_documentation`, `read_documentation`, `recommend` | local stdio (`uvx`) |
 | **GCP** | [Developer Knowledge MCP](https://developers.google.com/knowledge/mcp) | `search_documents`, `get_documents`, `answer_query` | hosted HTTP (API key or ADC) |
 
-Add the servers with `copilot mcp add` (or run `/mcp` inside a Copilot CLI session and follow the wizard):
+Add the servers with `copilot mcp add` (or run `/mcp` inside a Copilot CLI session and follow the wizard). **Using Claude Code?** Use `claude mcp add` with the same arguments; see the Claude block below.
 
 ```bash
 # Azure — Microsoft Learn (hosted HTTP)
@@ -375,15 +446,24 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 #   Prefer the /mcp wizard or JSON config? See "Configuring the GCP documentation MCP" below.
 ```
 
+```bash
+# Claude Code equivalents
+claude mcp add --transport http microsoft-learn https://learn.microsoft.com/api/mcp
+claude mcp add aws-docs -e FASTMCP_LOG_LEVEL=ERROR -e AWS_DOCUMENTATION_PARTITION=aws -- uvx awslabs.aws-documentation-mcp-server@latest
+claude mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header "X-goog-api-key: YOUR_API_KEY"
+```
+
+In Claude, the specialists' ⚠️ unverified banners print these `claude mcp add` commands instead of the `copilot` ones.
+
 If a cloud's docs MCP is **not** configured, Network Desk still works, but that cloud's answers run in a clearly-labelled **unverified** mode: the response is prepended with a ⚠️ warning banner, numeric specs and limits are marked *indicative, unverified*, and the matching setup command above is included. This guarantees you can always tell whether an answer was docs-MCP-validated (with URLs) or produced from built-in knowledge alone.
 
 **Scope:** Each docs MCP covers its own cloud only. For the **14 firewall vendors**, there is no docs MCP — Network Desk validates against the official vendor documentation and keeps its standard *"Analysis only — verify against vendor documentation before applying."* guardrail.
 
-This is a **per-user** Copilot CLI setting — it is configured at the CLI level, not by this extension. It is shared across all your sessions and repos, and uninstalling Network Desk does not change it. Network Desk never edits your MCP configuration; you add or remove the server yourself.
+This is a **per-user** setting of your CLI (Copilot CLI or Claude Code), not of Network Desk. It is shared across all your sessions and repos, and uninstalling Network Desk does not change it. Network Desk never edits your MCP configuration; you add or remove the server yourself.
 
 ### Configuring the GCP documentation MCP (Developer Knowledge MCP)
 
-GCP's docs MCP (Google's [Developer Knowledge MCP](https://developers.google.com/knowledge/mcp), `developerknowledge.googleapis.com`) requires an auth header, so it is registered via the `/mcp` wizard or a JSON config block rather than a one-line `copilot mcp add`. Register it under the **exact name `gcp-docs`** (the identifier Network Desk looks for); until it is present, GCP answers run in ⚠️ **unverified** mode.
+GCP's docs MCP (Google's [Developer Knowledge MCP](https://developers.google.com/knowledge/mcp), `developerknowledge.googleapis.com`) requires an auth header, so it is registered via the `/mcp` wizard or a JSON config block rather than a bare one-line `copilot mcp add` / `claude mcp add` (both accept a `--header` flag). Register it under the **exact name `gcp-docs`** (the identifier Network Desk looks for); until it is present, GCP answers run in ⚠️ **unverified** mode.
 
 > ⚠️ **Auth gotcha:** the API key goes in the **`X-goog-api-key`** request header — **not** `Authorization: Bearer` and **not** a `?key=` query param. A `401 "missing OAuth2 credential"` means the wrong scheme.
 
@@ -693,9 +773,20 @@ network-desk/
 ├── package.json                           # npm package config (name, bin, engines)
 ├── bin/
 │   └── cli.mjs                            # CLI installer (init, uninstall, status)
+├── tests/                                 # node --test suite (npm test)
+├── .claude-plugin/marketplace.json        # Claude Code marketplace (generated)
+├── .github/plugin/marketplace.json        # Copilot CLI marketplace (generated)
+├── plugins/
+│   ├── network-desk/                      # Copilot CLI plugin bundle (generated)
+│   └── network-desk-claude/               # Claude Code plugin bundle (generated)
 └── extensions/
     └── network-desk/
-        ├── extension.mjs                  # Router: @network-desk mention trigger + auto-routing hook
+        ├── registry.mjs                   # REGISTRY — single source of truth for specialists/skills/routing
+        ├── toolkit.mjs                    # Shared cn_* tool definitions + context notes (host-neutral)
+        ├── extension.mjs                  # Copilot CLI adapter: joinSession, mention trigger + auto-routing hooks
+        ├── mcp-server.mjs                 # Claude adapter: zero-dependency stdio MCP server
+        ├── scripts/                       # build-plugin.mjs (Copilot) · build-claude-plugin.mjs (Claude)
+        ├── renderers/                     # Python report renderers (HTML/PDF/DOCX/XLSX)
         └── specialists/
             ├── vnet-architect/
             │   ├── agents/
@@ -984,7 +1075,7 @@ network-desk/
                             └── SKILL.md
 ```
 
-### Installed extension structure
+### Installed structure
 
 After running `network-desk init`, the installed layout mirrors the `extensions/network-desk/` tree above:
 
@@ -993,6 +1084,16 @@ After running `network-desk init`, the installed layout mirrors the `extensions/
 ├── extension.mjs                          # Router + auto-routing hook
 └── specialists/                           # All 20 specialist directories
     └── (same structure as above)
+```
+
+The Claude plugin installs into Claude Code's plugin cache with this layout (from [`plugins/network-desk-claude/`](plugins/network-desk-claude/)):
+
+```
+network-desk-claude/
+├── .claude-plugin/plugin.json             # Plugin manifest
+├── .mcp.json                              # Launches runtime/mcp-server.mjs with node
+├── skills/network-desk/SKILL.md          # Router skill
+└── runtime/                               # registry.mjs, toolkit.mjs, mcp-server.mjs, renderers/, specialists/
 ```
 
 ### Specialist directory conventions
@@ -1022,13 +1123,16 @@ specialist-name/
 | `npx` hangs or fails | Use Option E (manual install) — clone the repo and copy files directly |
 | Firewall config for unsupported vendor | Check the [14 supported vendors](#firewall-vendors-14) list |
 | Version mismatch after update | Run `network-desk status` — compare CLI version vs installed version |
+| **Claude:** `cn_*` tools missing / Claude says Network Desk isn't available | Run `claude mcp list`; `plugin:network-desk:network-desk` must show ✔ Connected. If it fails, make sure `node --version` is 18+ and on PATH, then restart Claude Code |
+| **Claude:** plugin not listed | `claude plugin list`; reinstall with `network-desk init --claude` or `/plugin install network-desk@network-desk` |
+| **Claude:** answers carry the ⚠️ unverified banner | Add that cloud's docs MCP with `claude mcp add` (see [Validation-first](#validation-first-per-cloud-documentation-mcp)) |
 
 ## Privacy
 
-Network Desk is a **local, read-only** extension. It collects **no telemetry** and never
-transmits your prompts, code, or generated files. Its only outbound request is an optional
+Network Desk is **local and read-only** in every form. It collects **no telemetry** and never
+transmits your prompts, code, or generated files. The Copilot extension's only outbound request is an optional
 once-per-24-hours version check against GitHub, which you can disable with
-`NETWORK_DESK_NO_UPDATE_CHECK=1`.
+`NETWORK_DESK_NO_UPDATE_CHECK=1`. The Claude plugin's MCP server makes **no** network requests.
 
 See [PRIVACY.md](PRIVACY.md) for full details on what data is accessed, what leaves your
 machine, the local files written, and your controls.

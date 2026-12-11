@@ -8,6 +8,45 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ## [Unreleased]
 
+### Added
+
+- **Claude Code plugin.** Network Desk now installs into Claude Code as a plugin
+  (`/plugin marketplace add dmauser/network-desk` → `/plugin install network-desk@network-desk`,
+  or `network-desk init --claude`). It bundles a zero-dependency stdio MCP server
+  (`extensions/network-desk/mcp-server.mjs`) exposing the same five `cn_*` tools, plus a
+  `network-desk` router skill. Generated into `plugins/network-desk-claude/` with a repo-root
+  `.claude-plugin/marketplace.json` by `network-desk plugin build`
+  (`scripts/build-claude-plugin.mjs`, with `--check`).
+- **Claude-aware wording.** `MCP_PROVIDERS` gains `claudeAddCommand`; new
+  `buildValidationDirective(host)` / `buildValidationNote(host)` emit `claude mcp add` commands for
+  the Claude host. Copilot output is byte-identical to before.
+- **CLI:** `init --claude`, `uninstall --claude`; `status`, `update` and `plugin build` cover the
+  Claude plugin too.
+- **Docs updated for Claude.** The README now covers Claude Code: supported hosts, prerequisites, verify, update, uninstall, routing, `claude mcp add` commands for the docs MCPs, installed layout and troubleshooting. `PRIVACY.md` covers the Claude plugin (its MCP server makes no network requests) and Anthropic's terms. The GCP docs-MCP guide gains Claude commands, and the report-builder skills list the Claude plugin's renderer location.
+- **Tests:** `npm test` (`node --test`) covers the toolkit, the MCP server over stdio, and
+  generated-bundle freshness.
+
+### Changed
+
+- Tool definitions and context notes moved from `extension.mjs` into a shared, host-neutral
+  `toolkit.mjs`; `extension.mjs` is now a thin Copilot adapter.
+- The Copilot prompt hook injects the full validation directive only alongside a fresh routing
+  hint, instead of on every matching prompt (it already travels with every `cn_role`/`cn_skill`
+  result). This saves ~3.7k characters of context per follow-up turn.
+- **Tighter routing triggers.** Ambiguous trigger terms now fire only when the prompt also contains a networking term. Examples: `troubleshoot`, `cost`/`budget`/`how much`, `terraform`/`bicep`/`ansible`, `SSE`, `private access`, `ASG`, `cache key`, `service endpoint`, `drift detection`, `growth model`, and "create a … report/PDF". A new `trigger({ strong, weak, context })` helper in `registry.mjs` does this. On a test corpus, everyday coding prompts that route to a specialist dropped from 31 of 34 to 0 of 51, with no misses on 40 networking prompts. README examples that miss their specialist dropped from 12 of 66 to 0. Covered by `tests/routing.test.mjs`.
+- Copilot plugin skill descriptions list readable trigger keywords (e.g. "policy", "Application") instead of regex fragments ("polic, ies", "lication").
+- `package.json` description corrected from "11 specialist agents" to 20 (it also feeds
+  `.github/plugin/marketplace.json`).
+
+### Fixed
+
+- **`plugin build` no longer reverts the SRE Agent skill declarations from #8.** The generator
+  now emits `plugin.json` skills as `{ name, path, description, tools }` objects (sorted, as
+  committed). Previously, any rebuild rewrote them back to bare directory strings.
+- Specialist and skill lookups use own-property checks, so the inputs `constructor`, `toString`
+  and similar no longer resolve to `Object.prototype` members. Previously those inputs made
+  `cn_role` throw instead of returning the "unknown specialist" message.
+
 ## [2.3.0] - 2026-06-22
 
 ### Changed

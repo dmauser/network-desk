@@ -1,16 +1,22 @@
 {
   "name": "@dmauser/network-desk",
   "version": "2.3.0",
-  "description": "Your cloud networking AI team for GitHub Copilot CLI — 11 specialist agents, one install.",
+  "description": "Your cloud networking AI team for GitHub Copilot CLI and Claude — 20 specialist agents, one install.",
   "type": "module",
   "bin": {
     "network-desk": "./bin/cli.mjs"
+  },
+  "scripts": {
+    "build:plugin": "node bin/cli.mjs plugin build",
+    "test": "node --test"
   },
   "files": [
     "bin/",
     "extensions/network-desk/",
     "plugins/network-desk/",
+    "plugins/network-desk-claude/",
     ".github/plugin/marketplace.json",
+    ".claude-plugin/marketplace.json",
     "LICENSE",
     "README.md",
     "CHANGELOG.md",
@@ -28,7 +34,10 @@
     "vpn",
     "vnet",
     "load-balancer",
-    "dns"
+    "dns",
+    "claude",
+    "claude-code",
+    "mcp"
   ],
   "author": "dmauser",
   "license": "MIT",

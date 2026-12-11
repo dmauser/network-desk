@@ -1,0 +1,23 @@
+{
+  "name": "network-desk",
+  "description": "Your cloud networking AI team — 20 specialists across Azure, AWS, GCP and 14 firewall vendors (VNet/VPC design, firewall, load balancing, DNS, Private Link, hybrid/VPN/ExpressRoute, security, troubleshooting, vWAN/SD-WAN, monitoring, multi-cloud, pricing, IaC, containers, CDN, automation, SASE/SSE, capacity, IPv6, reporting). Analysis only.",
+  "version": "2.3.0",
+  "author": {
+    "name": "dmauser"
+  },
+  "homepage": "https://github.com/dmauser/network-desk",
+  "repository": "https://github.com/dmauser/network-desk",
+  "license": "MIT",
+  "keywords": [
+    "networking",
+    "cloud-networking",
+    "azure",
+    "aws",
+    "gcp",
+    "firewall",
+    "vnet",
+    "vpn",
+    "dns",
+    "load-balancer"
+  ]
+}

@@ -10,7 +10,7 @@
   "plugins": [
     {
       "name": "network-desk",
-      "description": "Your cloud networking AI team for GitHub Copilot CLI — 11 specialist agents, one install.",
+      "description": "Your cloud networking AI team for GitHub Copilot CLI and Claude — 20 specialist agents, one install.",
       "version": "2.3.0",
       "source": "plugins/network-desk"
     }

@@ -1,6 +1,6 @@
 ---
 name: network-desk-iac
-description: "📐 IaC Generator — IaC Generator. Bicep, Terraform, Ansible, ARM for networking resources. Use for: bicep, terraform, arm, template, ansible, infra, structure, code, IaC, generate, deployment, deploy, ing."
+description: "📐 IaC Generator — IaC Generator. Bicep, Terraform, Ansible, ARM for networking resources. Use for: deployment, template, code, deploy, networking, bicep, terraform, arm, templates, ansible, infrastructure, IaC, pulumi, cloudformation."
 metadata:
   specialist: iac-generator
   displayName: "📐 IaC Generator"

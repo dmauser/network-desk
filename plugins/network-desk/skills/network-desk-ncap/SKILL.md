@@ -1,6 +1,6 @@
 ---
 name: network-desk-ncap
-description: "📏 Network Capacity Planning — Network Capacity Planning. Bandwidth forecasting, gateway sizing, throughput, scalability, growth. Use for: capacity, plan, bandwidth, forecast, gateway, siz, ing, throughput, calc, scalab, growth, model, limit, subscription."
+description: "📏 Network Capacity Planning — Network Capacity Planning. Bandwidth forecasting, gateway sizing, throughput, scalability, growth. Use for: bandwidth, forecast, gateway, size, SKUs, throughput, calc, scalab, limits, capacity, single, flow, TCP, delay."
 metadata:
   specialist: capacity-planner
   displayName: "📏 Network Capacity Planning"

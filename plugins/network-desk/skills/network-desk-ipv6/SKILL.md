@@ -1,6 +1,6 @@
 ---
 name: network-desk-ipv6
-description: "🔢 IPv6 Migration — IPv6 Migration. Dual-stack design, transition planning, addressing, NAT64/DNS64, troubleshooting. Use for: IPv6, dual, stack, NAT64, DNS64, XLAT, migrat, transition, address, compat, SLAAC, GUA, ULA, link."
+description: "🔢 IPv6 Migration — IPv6 Migration. Dual-stack design, transition planning, addressing, NAT64/DNS64, troubleshooting. Use for: IPv6, dual, stack, NAT64, DNS64, migrat, transition, address, compat, SLAAC, GUA, ULA, link, local."
 metadata:
   specialist: ipv6-migration
   displayName: "🔢 IPv6 Migration"

@@ -65,18 +65,43 @@ function yaml1(str) {
 // Pull a handful of human-readable keywords out of a routing regex source so the
 // coordinator can describe each specialist's triggers without a wall of regex.
 function triggerKeywords(re, limit = 10) {
-    const src = re.source;
-    const words = new Set();
-    const re2 = /[A-Za-z][A-Za-z0-9]{2,}/g;
+    // keywordSource (set by registry.mjs trigger()) omits the networking-context
+    // lookahead. Walk the regex source: drop escapes (\b, \s, \w), and rejoin a
+    // stem with the first alternative of a suffix group so `polic(?:y|ies)`
+    // reads "policy" and `App(?:lication)?` reads "Application", not fragments.
+    const src = re.keywordSource || re.source;
     const SKIP = new Set(["the", "and", "for", "with", "network", "design", "issue", "analys"]);
-    let m;
-    while ((m = re2.exec(src)) !== null) {
-        const w = m[0];
-        if (SKIP.has(w.toLowerCase())) continue;
-        words.add(w);
-        if (words.size >= limit) break;
+    const isWordChar = (c) => /[A-Za-z0-9]/.test(c || "");
+    const words = new Set();
+    let tok = "";
+    const flush = () => {
+        if (tok.length >= 3 && /^[A-Za-z]/.test(tok) && !SKIP.has(tok.toLowerCase())) words.add(tok);
+        tok = "";
+    };
+    for (let i = 0; i < src.length && words.size < limit; i++) {
+        const c = src[i];
+        if (c === "\\") { flush(); i++; continue; }
+        if (c === "(" && isWordChar(src[i - 1]) && src[i - 2] !== "\\") {
+            // Suffix group: append its first alternative, skip the rest.
+            let j = i + 1;
+            if (src[j] === "?" && src[j + 1] === ":") j += 2;
+            let alt = "";
+            while (isWordChar(src[j])) alt += src[j++];
+            let depth = 1;
+            for (j = i + 1; j < src.length && depth > 0; j++) {
+                if (src[j] === "\\") { j++; continue; }
+                if (src[j] === "(") depth++;
+                else if (src[j] === ")") depth--;
+            }
+            tok += alt;
+            i = j - 1;
+            continue;
+        }
+        if (isWordChar(c)) { tok += c; continue; }
+        flush();
     }
-    return [...words].join(", ");
+    flush();
+    return [...words].slice(0, limit).join(", ");
 }
 
 // ── Source validation (used by both build and --check) ────────────────────
@@ -116,11 +141,47 @@ function buildPluginManifest(pkg) {
         license: pkg.license || "MIT",
         keywords: pkg.keywords || ["copilot", "networking"],
         agents: ["./agents"],
+        // Skills are declared as objects (name/path/description/tools) rather
+        // than bare directory strings so Azure SRE Agent discovers them (PR #8).
+        // Keep this shape — a bare-string list silently breaks SRE Agent.
         skills: [
-            `./skills/${OVERVIEW_SKILL}`,
-            ...PREFIXES.map((p) => `./skills/${skillName(p)}`),
+            skillEntry(OVERVIEW_SKILL, overviewDescription()),
+            ...PREFIXES.map((p) => skillEntry(skillName(p), specialistDescription(p)))
+                .sort((a, b) => a.name.localeCompare(b.name)),
         ],
     };
+}
+
+// Tools SRE Agent grants to each skill (read-only az CLI + Python sandbox).
+const SRE_AGENT_SKILL_TOOLS = ["RunAzCliReadCommands", "GetAzCliHelp", "ExecutePythonCode"];
+
+function skillEntry(name, description) {
+    return {
+        name,
+        path: `skills/${name}/SKILL.md`,
+        description: yaml1(description),
+        tools: SRE_AGENT_SKILL_TOOLS,
+    };
+}
+
+function overviewDescription() {
+    return (
+        `🧭 Network Desk Capabilities — overview and index of all ${PREFIXES.length} ` +
+        "cloud-networking specialists (with emoji icons) plus example prompts. Load this " +
+        "whenever the user asks what Network Desk can do, its capabilities, the list of " +
+        "specialists/skills, or for examples of how to use the plugin."
+    );
+}
+
+function specialistDescription(prefix) {
+    const s = REGISTRY[prefix];
+    const friendly = `${s.icon} ${s.name}`;
+    return prefix === "doc"
+        ? `${friendly} — ${s.domain}. Use ONLY to package cloud-networking findings produced by ` +
+          `Network Desk specialists into polished deliverables (Markdown/HTML/PDF/DOCX/XLSX). ` +
+          `Do the networking analysis with a domain specialist first, then use this to render it. ` +
+          `${s.summary}.`
+        : `${friendly} — ${s.domain}. ${s.summary}. Use for: ${triggerKeywords(s.trigger, 14)}.`;
 }
 
 // ── Coordinator agent ───────────────────────────────────────────────────────
@@ -217,11 +278,7 @@ function buildCoordinatorAgent() {
 // that emits the full emoji + friendly-name specialist map and example prompts,
 // so "what can Network Desk do?" / "give me examples" surfaces icons reliably.
 function buildOverviewSkill() {
-    const desc =
-        `🧭 Network Desk Capabilities — overview and index of all ${PREFIXES.length} ` +
-        "cloud-networking specialists (with emoji icons) plus example prompts. Load this " +
-        "whenever the user asks what Network Desk can do, its capabilities, the list of " +
-        "specialists/skills, or for examples of how to use the plugin.";
+    const desc = overviewDescription();
 
     const examples = [
         "🏗️ \"Plan a /16 hub-and-spoke address space for 3 spokes with no overlap.\"",
@@ -283,13 +340,7 @@ function buildOverviewSkill() {
 function buildSpecialistSkill(prefix) {
     const s = REGISTRY[prefix];
     const lines = [];
-    const friendly = `${s.icon} ${s.name}`;
-    const desc = prefix === "doc"
-        ? `${friendly} — ${s.domain}. Use ONLY to package cloud-networking findings produced by ` +
-          `Network Desk specialists into polished deliverables (Markdown/HTML/PDF/DOCX/XLSX). ` +
-          `Do the networking analysis with a domain specialist first, then use this to render it. ` +
-          `${s.summary}.`
-        : `${friendly} — ${s.domain}. ${s.summary}. Use for: ${triggerKeywords(s.trigger, 14)}.`;
+    const desc = specialistDescription(prefix);
     lines.push("---");
     lines.push(`name: ${skillName(prefix)}`);
     lines.push(`description: "${yaml1(desc)}"`);
@@ -421,7 +472,7 @@ function buildMarketplace(pkg) {
         plugins: [
             {
                 name: PLUGIN_ID,
-                description: yaml1(pkg.description || "Cloud networking AI team."),
+                description: yaml1(pkg.description || "Cloud networking AI team."),  // keep package.json description current
                 version: pkg.version,
                 source: `plugins/${PLUGIN_ID}`,
             },
@@ -435,8 +486,12 @@ async function validateOutput(baseDir, manifest) {
     if (!(await exists(join(baseDir, "agents", "network-desk.md")))) {
         problems.push("missing coordinator agent agents/network-desk.md");
     }
-    for (const rel of manifest.skills) {
-        const skillMd = join(baseDir, rel.replace(/^\.\//, ""), "SKILL.md");
+    for (const entry of manifest.skills) {
+        if (!entry || typeof entry !== "object" || !entry.name || !entry.path || !entry.description) {
+            problems.push(`plugin.json skill entry must be an object with name/path/description: ${JSON.stringify(entry)}`);
+            continue;
+        }
+        const skillMd = join(baseDir, entry.path);
         if (!(await exists(skillMd))) {
             problems.push(`missing emitted skill: ${skillMd}`);
             continue;

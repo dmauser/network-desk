@@ -1,6 +1,6 @@
 ---
 name: network-desk-dns
-description: "🌐 DNS Specialist — DNS. Zone/resolver design, DNSSEC, record audits, migrations, resolution debugging. Use for: DNS, domain, name, resolution, Route, Cloud, Private, zone, resolver, forward, record, migration, split, horizon."
+description: "🌐 DNS Specialist — DNS. Zone/resolver design, DNSSEC, record audits, migrations, resolution debugging. Use for: DNS, domain, name, resolution, Route, Cloud, Private, split, horizon, conditional, forward, NXDOMAIN, SERVFAIL, privatelink."
 metadata:
   specialist: dns-specialist
   displayName: "🌐 DNS Specialist"

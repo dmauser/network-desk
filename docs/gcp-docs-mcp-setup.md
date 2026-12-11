@@ -29,7 +29,15 @@ Register it with Copilot CLI via the `/mcp add` wizard — **Name** `gcp-docs`, 
 copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header "X-goog-api-key: YOUR_API_KEY"
 ```
 
-…or drop in the JSON config block:
+**Using Claude Code?** The same server registers with:
+
+```bash
+claude mcp add --transport http gcp-docs https://developerknowledge.googleapis.com/mcp --header "X-goog-api-key: YOUR_API_KEY"
+```
+
+Add `--scope user` to make it available in every project (the default scope is the current project only).
+
+…or drop in the JSON config block (Copilot CLI MCP config, or a project `.mcp.json` for Claude Code):
 
 ```json
 {
@@ -48,7 +56,8 @@ copilot mcp add --transport http gcp-docs https://developerknowledge.googleapis.
 ## Verify
 
 ```bash
-/mcp list   # gcp-docs should be listed and connected
+/mcp list          # Copilot CLI: gcp-docs should be listed and connected
+claude mcp list    # Claude Code: gcp-docs … ✔ Connected
 ```
 
 Then ask a test question such as *"How do I list Cloud Storage buckets?"* — you should see the model invoke the `search_documents` tool against `gcp-docs`.
@@ -61,6 +70,6 @@ If you would rather not manage an API key, authenticate with Application Default
 gcloud auth application-default login
 ```
 
-…then register `gcp-docs` with `"authProviderType": "google_credentials"` instead of the `X-goog-api-key` header.
+…then register `gcp-docs` with `"authProviderType": "google_credentials"` instead of the `X-goog-api-key` header (a Copilot CLI config option; in Claude Code, use the API-key header).
 
 > **Tip:** Keep prompts specific (name the product and the exact task) to avoid pulling large documentation pages and bloating token usage. Source: Google's official [Developer Knowledge MCP docs](https://developers.google.com/knowledge/mcp).

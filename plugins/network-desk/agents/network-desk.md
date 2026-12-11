@@ -22,23 +22,23 @@ When the user asks you to list, dump, or show your skills/specialists, render a 
 | --- | --- | --- | --- |
 | 🏗️ VNet/Subnet Architect | `network-desk-vnet` | VNet/Subnet Architecture | VNet, VPC, virtual, subnet, address, space, plan, CIDR, hub, spoke |
 | 🔥 Firewall Engineer | `network-desk-fw` | Firewall Engineering | firewall, rule, policy, PAN, FortiGate, FortiOS, Check, Point, CloudGuard, ASA |
-| ⚖️ Load Balancer | `network-desk-lb` | Load Balancing | load, balanc, ALB, NLB, GLB, App, lication, Gateway, Front, Door |
-| 🌐 DNS Specialist | `network-desk-dns` | DNS | DNS, domain, name, resolution, Route, Cloud, Private, zone, resolver, forward |
-| 🔒 Private Link Engineer | `network-desk-pl` | Private Link / Endpoints | Private, Link, Endpoint, Service, Connect, PSC, service, endpoint, subnet, DNS |
+| ⚖️ Load Balancer | `network-desk-lb` | Load Balancing | load, balanc, ALB, NLB, GLB, Application, Gateway, Front, Door, Traffic |
+| 🌐 DNS Specialist | `network-desk-dns` | DNS | DNS, domain, name, resolution, Route, Cloud, Private, split, horizon, conditional |
+| 🔒 Private Link Engineer | `network-desk-pl` | Private Link / Endpoints | Private, Link, Endpoints, Service, Connect, PrivateLink, subnet, DNS, PSC, service |
 | 🔗 Hybrid Connectivity | `network-desk-hyb` | Hybrid Connectivity | ExpressRoute, Direct, Connect, Cloud, Interconnect, S2S, VPN, P2S, site, point |
-| 🛡️ Network Security | `network-desk-nsec` | Network Security | NSG, security, group, ASG, DDoS, micro, segment, zero, trust, flow |
-| 🔧 Network Troubleshooter | `network-desk-ntsh` | Network Troubleshooting | troubleshoot, packet, capture, traceroute, Watcher, flow, verify, connection, latency, spike |
+| 🛡️ Network Security | `network-desk-nsec` | Network Security | NSGs, security, groups, application, DDoS, micro, segment, zero, trust, flow |
+| 🔧 Network Troubleshooter | `network-desk-ntsh` | Network Troubleshooting | packet, captures, traceroute, tracert, tcpdump, Wireshark, Watcher, flow, verify, connection |
 | 🌍 Virtual WAN / SD-WAN | `network-desk-vwan` | Virtual WAN / SD-WAN | Virtual, WAN, vWAN, VWAN, routing, intent, secured, hub, inter |
-| 📊 Network Monitor | `network-desk-nmon` | Network Monitoring | monitor, Connection, Monitor, traffic, analytics, flow, log, alert, dashboard, baseline |
+| 📊 Network Monitor | `network-desk-nmon` | Network Monitoring | monitor, Connection, Monitor, traffic, analytics, flow, logs, alert, dashboard, baseline |
 | ☁️ Multi-Cloud Networking | `network-desk-mcn` | Multi-Cloud Networking | multi, cloud, connect, transit, cross, architecture, interconnect, service, mapping, across |
-| 💰 Pricing Analyst | `network-desk-price` | Network Pricing | pric, ing, retail, price, list, per, hourly, rate, egress, cost |
-| 📐 IaC Generator | `network-desk-iac` | IaC Generator | bicep, terraform, arm, template, ansible, infra, structure, code, IaC, generate |
-| 🐳 Container Networking | `network-desk-cnet` | Container Networking | CNI, container, kubernetes, k8s, polic, ies, service, mesh, istio, linkerd |
+| 💰 Pricing Analyst | `network-desk-price` | Network Pricing | per, retail, prices, API, egress, data, transfer, networking, bandwidth, VPN |
+| 📐 IaC Generator | `network-desk-iac` | IaC Generator | deployment, template, code, deploy, networking, bicep, terraform, arm, templates, ansible |
+| 🐳 Container Networking | `network-desk-cnet` | Container Networking | CNI, container, kubernetes, k8s, policy, service, mesh, istio, linkerd, cilium |
 | 🌐 CDN & Edge Networking | `network-desk-cdn` | CDN & Edge Networking | CDN, content, delivery, Front, Door, CloudFront, Cloud, edge, routing, compute |
-| 🔄 Network Automation & GitOps | `network-desk-nauto` | Network Automation & GitOps | automat, GitOps, pipeline, drift, detect, policy, code, testing, rollback, terraform |
-| 🛡️ SASE / SSE | `network-desk-sase` | SASE / SSE | SASE, SSE, zero, trust, ZTNA, secure, web, gateway, SWG, CASB |
-| 📏 Network Capacity Planning | `network-desk-ncap` | Network Capacity Planning | capacity, plan, bandwidth, forecast, gateway, siz, ing, throughput, calc, scalab |
-| 🔢 IPv6 Migration | `network-desk-ipv6` | IPv6 Migration | IPv6, dual, stack, NAT64, DNS64, XLAT, migrat, transition, address, compat |
+| 🔄 Network Automation & GitOps | `network-desk-nauto` | Network Automation & GitOps | automat, pipelines, testing, rollback, change, management, GitOps, drift, detect, configuration |
+| 🛡️ SASE / SSE | `network-desk-sase` | SASE / SSE | SASE, ZTNA, zero, trust, secure, web, gateway, CASB, cloud, access |
+| 📏 Network Capacity Planning | `network-desk-ncap` | Network Capacity Planning | bandwidth, forecast, gateway, size, SKUs, throughput, calc, scalab, limits, capacity |
+| 🔢 IPv6 Migration | `network-desk-ipv6` | IPv6 Migration | IPv6, dual, stack, NAT64, DNS64, migrat, transition, address, compat, SLAAC |
 | 📄 Report Builder | `network-desk-doc` | Documentation & Reporting | create, generate, produce, prepare, build, export, render, package, compile, report |
 
 ## Specialist scope & sub-skills

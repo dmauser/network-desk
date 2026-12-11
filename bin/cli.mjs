@@ -20,6 +20,13 @@ const PLUGIN_GENERATOR = join(EXTENSION_SRC, "scripts", "build-plugin.mjs");
 const MARKETPLACE_MANIFEST = join(PKG_ROOT, ".github", "plugin", "marketplace.json");
 const PLUGIN_MARKET_SPEC = "network-desk@network-desk";
 
+// Claude Code / Claude Desktop plugin (MCP server + router skill), generated
+// from the same source. Marketplace manifest lives at .claude-plugin/.
+const CLAUDE_PLUGIN_BUNDLE = join(PKG_ROOT, "plugins", "network-desk-claude");
+const CLAUDE_PLUGIN_GENERATOR = join(EXTENSION_SRC, "scripts", "build-claude-plugin.mjs");
+const CLAUDE_MARKETPLACE_MANIFEST = join(PKG_ROOT, ".claude-plugin", "marketplace.json");
+const CLAUDE_GITHUB_SOURCE = "dmauser/network-desk";
+
 const GITIGNORE_ENTRY = ".github/extensions/network-desk/";
 
 // Legacy bundle directory names that registered the same cn_* tools and would
@@ -325,6 +332,16 @@ async function status() {
     } else {
         info("Plugin bundle: not built (run 'network-desk plugin build')");
     }
+    if (await exists(join(CLAUDE_PLUGIN_BUNDLE, ".claude-plugin", "plugin.json"))) {
+        ok("Claude plugin bundle: present at plugins/network-desk-claude/");
+        if (claudeAvailable()) {
+            info(claudePluginInstalled()
+                ? "  Installed in Claude Code (claude plugin list)"
+                : "  Install with: network-desk init --claude");
+        } else {
+            info("  Install in Claude Code: /plugin marketplace add dmauser/network-desk");
+        }
+    }
     log("");
 }
 
@@ -371,6 +388,20 @@ async function update() {
         updated = true;
     }
 
+    if (claudeAvailable() && claudePluginInstalled()) {
+        info("Claude plugin detected — updating...");
+        log("");
+        try {
+            execSync(`claude plugin marketplace update ${PLUGIN_ID}`, { stdio: "inherit" });
+            execSync(`claude plugin update ${PLUGIN_MARKET_SPEC}`, { stdio: "inherit" });
+            ok("Claude plugin updated (restart Claude Code to load it).");
+        } catch {
+            err(`Could not update automatically — run: claude plugin update ${PLUGIN_MARKET_SPEC}`);
+        }
+        log("");
+        updated = true;
+    }
+
     if (!updated) {
         err("Nothing to update — extension is not installed.");
         info("  User-level:    network-desk init");
@@ -412,6 +443,16 @@ async function pluginBuild() {
     } catch {
         err("Plugin generation failed.");
         process.exit(1);
+    }
+    if (await exists(CLAUDE_PLUGIN_GENERATOR)) {
+        log(`${CYAN}Network Desk${RESET} — building Claude plugin bundle`);
+        try {
+            execSync(`node "${CLAUDE_PLUGIN_GENERATOR}"`, { stdio: "inherit", cwd: PKG_ROOT });
+        } catch {
+            err("Claude plugin generation failed.");
+            process.exit(1);
+        }
+        log("");
     }
 }
 
@@ -521,6 +562,114 @@ async function uninstallPlugin() {
     log("");
 }
 
+// ── Claude Code plugin commands ───────────────────────────────────────
+
+function claudeAvailable() {
+    try {
+        execSync("claude --version", { stdio: "ignore" });
+        return true;
+    } catch {
+        return false;
+    }
+}
+
+function claudePluginInstalled() {
+    try {
+        const out = execSync("claude plugin list", { encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] });
+        return /network-desk@network-desk/.test(out);
+    } catch {
+        return false;
+    }
+}
+
+// Where to register the Claude marketplace from. A git checkout is a stable
+// local source; an npx/npm install lives in a cache dir that can disappear, so
+// use the GitHub repo there instead.
+async function claudeMarketplaceSource() {
+    if (process.argv.includes("--local") || (await exists(join(PKG_ROOT, ".git")))) {
+        if (await exists(CLAUDE_MARKETPLACE_MANIFEST)) return PKG_ROOT;
+    }
+    return CLAUDE_GITHUB_SOURCE;
+}
+
+async function initClaude() {
+    log("");
+    log(`${CYAN}Network Desk${RESET} — installing as a Claude Code plugin`);
+    log("");
+
+    if (!await exists(join(CLAUDE_PLUGIN_BUNDLE, ".claude-plugin", "plugin.json"))) {
+        info("Claude plugin bundle not found — generating it...");
+        if (!await exists(CLAUDE_PLUGIN_GENERATOR)) {
+            err("Cannot build: Claude plugin generator is missing from this package.");
+            process.exit(1);
+        }
+        execSync(`node "${CLAUDE_PLUGIN_GENERATOR}"`, { stdio: "inherit", cwd: PKG_ROOT });
+        log("");
+    }
+
+    const source = await claudeMarketplaceSource();
+    if (!claudeAvailable()) {
+        info("Claude Code CLI ('claude') not found on PATH.");
+        printClaudeInstallSteps(source);
+        log("");
+        return;
+    }
+
+    info(`Registering the network-desk marketplace from ${source}...`);
+    try {
+        execSync(`claude plugin marketplace add "${source}"`, { stdio: "inherit" });
+    } catch {
+        // Most likely already registered — refresh it and continue.
+        try { execSync(`claude plugin marketplace update ${PLUGIN_ID}`, { stdio: "ignore" }); } catch {}
+    }
+    try {
+        execSync(`claude plugin install ${PLUGIN_MARKET_SPEC}`, { stdio: "inherit" });
+        log("");
+        ok("Claude plugin installed. Restart Claude Code to load it.");
+        info("  Verify with: claude plugin list   ·   Requires Node.js 18+ on PATH for the MCP server.");
+    } catch {
+        if (claudePluginInstalled()) {
+            ok("Claude plugin already installed (run 'network-desk update' to refresh it).");
+        } else {
+            err("`claude plugin install` failed — install manually with the steps below.");
+            printClaudeInstallSteps(source);
+        }
+    }
+    log("");
+}
+
+function printClaudeInstallSteps(source) {
+    log("");
+    log("Install the Claude plugin with either:");
+    log("");
+    log(`  ${DIM}# In Claude Code:${RESET}`);
+    log(`  /plugin marketplace add ${source === PKG_ROOT ? `"${source}"` : source}`);
+    log(`  /plugin install ${PLUGIN_MARKET_SPEC}`);
+    log("");
+    log(`  ${DIM}# Or from a shell:${RESET}`);
+    log(`  claude plugin marketplace add ${source === PKG_ROOT ? `"${source}"` : source}`);
+    log(`  claude plugin install ${PLUGIN_MARKET_SPEC}`);
+}
+
+async function uninstallClaude() {
+    log("");
+    log(`${CYAN}Network Desk${RESET} — uninstalling Claude plugin`);
+    log("");
+    if (claudeAvailable()) {
+        try {
+            execSync(`claude plugin uninstall ${PLUGIN_MARKET_SPEC}`, { stdio: "inherit" });
+            ok("Claude plugin uninstalled.");
+            info(`  To also remove the marketplace: claude plugin marketplace remove ${PLUGIN_ID}`);
+        } catch {
+            err(`Could not uninstall — run: claude plugin uninstall ${PLUGIN_MARKET_SPEC}`);
+        }
+    } else {
+        info("Claude Code CLI not found on PATH.");
+        info(`  In Claude Code run: /plugin uninstall ${PLUGIN_MARKET_SPEC}`);
+    }
+    log("");
+}
+
 async function showVersion() {
     try {
         const pkg = JSON.parse(await readFile(join(PKG_ROOT, "package.json"), "utf8"));
@@ -540,11 +689,13 @@ function showHelp() {
     log("  init              Install extensions to ~/.copilot/extensions/ (requires experimental mode)");
     log("  init --project    Install extensions to .github/extensions/ in current repo (no experimental mode needed)");
     log("  init --plugin     Install as a native Copilot CLI plugin (copilot plugin install)");
-    log("  plugin build      (Re)generate the plugin bundle from the registry source");
+    log("  init --claude     Install as a Claude Code plugin (MCP server + router skill)");
+    log("  plugin build      (Re)generate the Copilot and Claude plugin bundles from the registry source");
     log("  update            Re-install over any existing user-level and/or project-level install (pulls latest)");
     log("  uninstall         Remove user-level extensions");
     log("  uninstall --project  Remove project-level extensions from current repo");
     log("  uninstall --plugin   Remove the installed Copilot CLI plugin");
+    log("  uninstall --claude   Remove the installed Claude Code plugin");
     log("  status            Check installation status (extensions + plugin bundle)");
     log("  --version, -v     Print the installed CLI version");
     log("  help              Show this help");
@@ -557,10 +708,13 @@ const command = process.argv[2];
 const flags = process.argv.slice(3);
 const isProject = flags.includes("--project");
 const isPlugin = flags.includes("--plugin");
+const isClaude = flags.includes("--claude");
 
 switch (command) {
     case "init":
-        if (isPlugin) {
+        if (isClaude) {
+            await initClaude();
+        } else if (isPlugin) {
             await initPlugin();
         } else if (isProject) {
             await initProject();
@@ -582,7 +736,9 @@ switch (command) {
         break;
     case "uninstall":
     case "remove":
-        if (isPlugin) {
+        if (isClaude) {
+            await uninstallClaude();
+        } else if (isPlugin) {
             await uninstallPlugin();
         } else {
             await uninstall();

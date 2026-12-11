@@ -1,6 +1,6 @@
 ---
 name: network-desk-nsec
-description: "🛡️ Network Security — Network Security. NSG/SG audits, segmentation, Zero Trust, WAF, DDoS, compliance (CIS/NIST/PCI). Use for: NSG, security, group, ASG, DDoS, micro, segment, zero, trust, flow, log, secur, compliance, CIS."
+description: "🛡️ Network Security — Network Security. NSG/SG audits, segmentation, Zero Trust, WAF, DDoS, compliance (CIS/NIST/PCI). Use for: NSGs, security, groups, application, DDoS, micro, segment, zero, trust, flow, logs, secur, compliance, segmentation."
 metadata:
   specialist: network-security
   displayName: "🛡️ Network Security"
